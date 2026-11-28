@@ -62,7 +62,7 @@ import "./vaillant/64.v65.tsp";
 import "./vaillant/75.rcc.tsp";
 import "./vaillant/75.v81.tsp";
 import "./vaillant/76.vwz.tsp";
-import "./vaillant/76.vwzio.tsp";
+import "./vaillant/76.vwzio.HW0504.tsp";
 import "./vaillant/84.zeo.tsp";
 import "./vaillant/a0.sol.hwc.tsp";
 import "./vaillant/a1.sol.cc.tsp";
