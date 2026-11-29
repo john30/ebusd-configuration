@@ -26,6 +26,7 @@ namespace B531_inc {
   @inherit(uw)
   @ext(0x01)
   model LpcPowerLimit {
+    /** 0xffff (65535) is the observed inactive/null sentinel */
     @unit("W")
     @factor(10)
     value: UIN;
@@ -37,21 +38,24 @@ namespace B531_inc {
   }
 
   /**
-   * fallback power-limit metadata, available both as an active read and in
-   * natural gateway traffic with the same correctly framed request.
+   * Nominal power metadata, available both as an active read and in
+   * natural gateway traffic with the same correctly framed request. Two
+   * independent Data Act comparisons confirm both U16 values at factor 10.
+   * Active limitation behaviour is not yet verified.
    */
   @inherit(r, u)
   @ext(0x02)
-  model LpcFallbackPowerLimit {
-    /** first response U16 is intentionally unnamed */
-    @in
-    @maxLength(2)
-    ign: IGN;
-
-    /** second response U16, confirmed as 10 W/unit */
+  model LpcNominalPowerRange {
+    /** minimum nominal power, confirmed against Vaillant Data Act export */
     @in
     @unit("W")
     @factor(10)
-    value: UIN;
+    minimumNominalPower: UIN;
+
+    /** maximum nominal power, confirmed against Vaillant Data Act export */
+    @in
+    @unit("W")
+    @factor(10)
+    maximumNominalPower: UIN;
   }
 }
