@@ -34,7 +34,7 @@ namespace Hmu_HW5103 {
     cycles: cntstarts;
   }
 
-/** HMU display state: compressor power, environmental yield and heater main/backup operating mode */
+  /** HMU display state: compressor power, environmental yield and heater main/backup operating mode */
   @inherit(r_1)
   @ext(0x7)
   model Status07 {
@@ -370,8 +370,7 @@ namespace Hmu_HW5103 {
   @write
   @auth("install")
   @base(MF, 0x1a, 0x6, 0xff)
-  model wi_1 {
-  }
+  model wi_1 {}
 
   /** EEV step count */
   @inherit(r_3)
@@ -641,10 +640,6 @@ namespace Hmu_HW5103 {
     value: EXP;
   }
 
-
-
-
-
   /** current thermal power output */
   @inherit(r_7)
   @ext(0x5e, 0x0d)
@@ -679,7 +674,6 @@ namespace Hmu_HW5103 {
     value: fanspeedv;
   }
 
-
   /**
    * effective HMU flow-temperature target;
    * meaning inferred from observed operating behaviour
@@ -694,6 +688,54 @@ namespace Hmu_HW5103 {
   @ext(0x53, 0xd)
   model RunDataStatuscode {
     value: hmucode;
+  }
+  /** passive gateway live monitor: current status codes; f1 source, separate from service LiveMonitorMain */
+  @passive
+  @base(MF, 0x3, 0)
+  model u_live_monitor_f1 {}
+
+  @inherit(u_live_monitor_f1)
+  @qq(0xf1)
+  @ext(0x03)
+  model Currentstatus {
+    /** primary current status code */
+    status: hmucode;
+
+    /** additional status codes; empty slots are reported as ffff */
+    status_1?: hmucode;
+
+    status_2?: hmucode;
+    status_3?: hmucode;
+    status_4?: hmucode;
+  }
+
+  /** default *r for B503 */
+  @base(MF, 0x3, 0x1)
+  model r_statushistory {}
+
+  /** indexed status history entry, indexes 0-9 */
+  @inherit(r_statushistory)
+  @ext(0x03)
+  model statushistory {
+    @out
+    index: UCH;
+
+    /** entry present (2) or empty (1) */
+    @values(Values_statushistoryentry)
+    status: UCH;
+
+    time: BTM;
+    date: BDA3;
+    value: hmucode;
+
+    /** two trailing bytes with unknown meaning */
+    @maxLength(2)
+    ign: IGN;
+  }
+
+  enum Values_statushistoryentry {
+    empty: 1,
+    entry: 2,
   }
 
   @inherit(r_7)
@@ -719,20 +761,49 @@ namespace Hmu_HW5103 {
   model RunDataEEVOutletTemp {
     value: tempv;
   }
-  /** evaporation temperature; corresponds to service value T.0.85 */
+  /** evaporation temperature, Vaillant RefrigerantCircuitEvaporationTemperature */
   @inherit(r_7)
   @ext(0xa7, 0x0e)
   model RunDataEvaporationTemp {
     value: tempv;
   }
 
-  /** actual overheating/superheat; corresponds to service value T.0.88 */
+  /** actual superheating, Vaillant RefrigerantCircuitCurrentSuperheating */
   @inherit(r_7)
   @ext(0xa9, 0x0e)
   model RunDataOverheatingActualValue {
     @unit("K")
     value: EXP;
+  }
+  /** condensation temperature, Vaillant RefrigerantCircuitCondensationTemperature */
+  @inherit(r_7)
+  @ext(0xa6, 0x0e)
+  model RunDataCondensationTemp {
+    value: tempv;
+  }
 
+  /** target superheating, Vaillant RefrigerantCircuitTargetSuperheating */
+  @inherit(r_7)
+  @ext(0xa8, 0x0e)
+  model RunDataTargetSuperheat {
+    @unit("K")
+    value: EXP;
+  }
+
+  /** actual subcooling, Vaillant RefrigerantCircuitCurrentSubcooling */
+  @inherit(r_7)
+  @ext(0xaa, 0x0e)
+  model RunDataSubcooling {
+    @unit("K")
+    value: EXP;
+  }
+
+  /** target subcooling, Vaillant RefrigerantCircuitSetpointSubcooling */
+  @inherit(r_7)
+  @ext(0xac, 0x0e)
+  model RunDataTargetSubcooling {
+    @unit("K")
+    value: EXP;
   }
   @inherit(r_7)
   @ext(0xb8, 0xb)
@@ -887,5 +958,4 @@ namespace Hmu_HW5103 {
   enum Values_pumpperc {
     auto: 49,
   }
-
 }
