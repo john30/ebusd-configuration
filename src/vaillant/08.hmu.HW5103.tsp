@@ -916,6 +916,21 @@ namespace Hmu_HW5103 {
 
   // B509 54 02 00 <reg_lo> <reg_hi>, answer 02 01 <reg_lo> <reg_hi> <data>
 
+  /** flow temperature, accurate to 2 decimal places, Vaillant FlowTemperatureSensor */
+  @inherit(r_7)
+  @ext(0xfc, 0x8)
+  model RunDataFlowTemp {
+    value: tempv;
+  }
+
+  /** return temperature, accurate to 2 decimal places, Vaillant ReturnTemperatureSensor */
+  @inherit(r_7)
+  @ext(0x6, 0x9)
+  @Ebus.example("28.68 °C", "08b509055402000609", "0802010609e06ce541")
+  model RunDataReturnTemp {
+    value: tempv;
+  }
+
   /** water pressure, Vaillant WaterPressureSensor */
   @inherit(r_7)
   @ext(0x74, 0x9)
