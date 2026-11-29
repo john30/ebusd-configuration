@@ -50,8 +50,9 @@ namespace Hcmode_HW5103_inc {
     @divisor(10)
     waterpressure: UCH;
 
-    /** compressor modulation */
+    /** compressor modulation (0.5% steps) */
     @unit("%")
+    @divisor(2)
     compressormodulation: UCH;
 
     /** compressor state machine status number */
@@ -66,8 +67,9 @@ namespace Hcmode_HW5103_inc {
     /** defrost state */
     defrost: UCH;
 
-    /** compressor power */
+    /** relative compressor load, not absolute power (0.5% steps) */
     @unit("%")
+    @divisor(2)
     compressorpower: UCH;
   }
 
