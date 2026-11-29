@@ -848,6 +848,36 @@ namespace Hmux0 {
     error: UIN;
   }
 
+  /** Status History (indexes 0-9; verified on HMUX0 SW0407) */
+  @inherit(r_error, u_error)
+  @ext(0x01, 0x03)
+  model StatusHistory {
+    @out
+    index: UCH;
+
+    /** entry present (2) or empty (1) */
+    @values(Values_StatusHistoryEntry)
+    status: UCH;
+
+    /** BCD minutes, hours */
+    time: BTM;
+
+    /** BCD day, month, year */
+    date: BDA3;
+
+    @values(Values_HMUStatusCode)
+    status_code: UIN;
+
+    /** two trailing bytes with unknown meaning */
+    @maxLength(2)
+    ign: IGN;
+  }
+
+  enum Values_StatusHistoryEntry {
+    empty: 1,
+    entry: 2,
+  }
+
   /** outdoor unit status code */
   @inherit(r_error, u_error)
   @ext(0x00, 0x03)
@@ -1309,15 +1339,12 @@ namespace Hmux0 {
     ign_2: IGN;
   }
 
-  /** D.268 DHW operating mode (display Eco = 0; 1/2 unverified) */
-  @inherit(r_1a_ff, u_1a_ff)
+  /** D.268 DHW operating mode (0=eco; 1=normal; 2=balance; flag=02 writable, min=0, max=2, step=1 verified on HMUX0 SW0407) */
+  @inherit(r_1a_ff, u_1a_ff, w_1a_ff)
   @ext(0x34, 0x44)
   model HwcOperatingMode {
     @values(Values_DcodeHwcMode)
     value: UIN;
-
-    @maxLength(5)
-    ign_2: IGN;
   }
 
   /** D.363 compressor hysteresis cooling (display 5.0 K; setting, range 3..15 K) */
