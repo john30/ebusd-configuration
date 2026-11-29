@@ -991,14 +991,14 @@ namespace Hmux0 {
     ign_2: IGN;
   }
 
-  /** compressor silent operation level */
+  /** compressor silent operation level (2-byte UIN on read & write; verified on HMUX0 SW0407 and HMU00 SW0902/0905) */
   @poll(9)
   @inherit(r_1a_ff, u_1a_ff, w_1a_ff)
   @ext(0x34, 0x28)
   model CompressorSilentOperationLevel {
     /** compressor silent operation level */
     @unit("%")
-    value: UCH;
+    value: UIN;
   }
 
   /** central regulator heartbeat */
