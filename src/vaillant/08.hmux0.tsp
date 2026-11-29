@@ -36,7 +36,7 @@ namespace Hmux0 {
     hwctempdesired: D1C;
 
     @unit("°C")
-    hwcflowtempdesired: UCH;
+    hwcflowtempdesired: D1C;
 
     @maxLength(2)
     flags: HEX;
