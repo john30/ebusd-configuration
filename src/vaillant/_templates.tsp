@@ -661,6 +661,7 @@ enum Values_hcmode2 {
   cooling: 1,
   heat: 3,
   water: 4,
+  evu: 5,
 }
 
 enum Values_hcpumpmode {
@@ -877,6 +878,7 @@ enum Values_hpstatus {
   standby: 6,
   otshutdown: 7,
   water: 8,
+  frost: 13,
 }
 
 enum Values_zonesel {
