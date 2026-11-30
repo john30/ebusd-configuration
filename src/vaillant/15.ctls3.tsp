@@ -1,6 +1,6 @@
 import "@ebusd/ebus-typespec";
 import "./_templates.tsp";
-import "./errors_inc.tsp";
+import "./b516_inc.tsp";
 using Ebus;
 using Ebus.Num;
 using Ebus.Dtm;
@@ -9,13 +9,75 @@ namespace Vaillant;
 
 // @zz(0x15)
 namespace _ctls3 {
-  // ,CTLS3,CTLS3 (700-style register layout, DayTemp at 0x22)
-  // copy of 15.700.tsp, differs only in Z1-3DayTemp (0x22 instead of 0x07) and Z1-3Cooling* (0x15, 0x23): keep in sync with 15.700.tsp
-  // ##### Generell #####
+  // CTLS3: Saunier Duval MiPro Sense SRC 720/3 family, 720 register layout.
+  // Derived from 15.ctlv2.tsp; zones have no HcN conditions, MultiInputSetting is UIN,
+  // plus registers verified on CTLS3 SW0709/HW3804 (see PR #611).
+  // Developed based on
+  // BASV3,sensoCOMFORT VRC 720/3f via Base Station D (SW=0760;HW=7304)
+
+  // Errors
+
+  /** default *r */
+  @base(MF, 0x3, 0)
+  model r_0a {}
+
+  /** Current errors */
+  @inherit(r_0a)
+  @ext(1)
+  model CurrentError {
+    value: errors;
+  }
+
+  /** default *r */
+  @base(MF, 0x3, 1)
+  model r_0b {}
+
+  /** default *wi for user level "install" */
+  @write
+  @auth("install")
+  @base(MF, 0x3, 0x2)
+  model wi_0b {}
+
+  model errorHistoryEntry {
+    @values(Values_720ErrorStatus)
+    status: UCH;
+
+    time: BTM;
+    date: BDA3;
+
+    error: error;
+  }
+
+  /** Error history */
+  @inherit(r_0b)
+  @ext(1)
+  @passive
+  model ErrorHistory {
+    @out
+    index: UCH;
+
+    errorhistory: errorHistoryEntry;
+  }
+
+  /** Clear error history */
+  @inherit(wi_0b)
+  @ext(1)
+  model ClearErrorHistory {
+    @in
+    cleared: yesno;
+  }
 
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 0, 0)
   model r_1 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** default *ri for user level "install" */
+  @auth("install")
+  @base(MF, 0x24, 0x2, 0, 0, 0)
+  model ri_1 {
     @maxLength(4)
     ign: IGN;
   }
@@ -31,35 +93,39 @@ namespace _ctls3 {
   @base(MF, 0x24, 0x2, 1, 0, 0)
   model wi_1 {}
 
-  /** continuos heating */
-  @inherit(r_1, w_1)
+  /** Hwc bivalence point */
+  @inherit(ri_1, wi_1)
+  @ext(0x1, 0)
+  model HwcBivalencePoint {
+    @minValue(-20)
+    @maxValue(50)
+    @step(1)
+    value: tempv;
+  }
+
+  /** continous heating */
+  @inherit(ri_1, wi_1)
   @ext(0x2, 0)
-  model ContinuosHeating {
+  model ContinuousHeating {
     /** -26=off, when the outside temperature falls below this threshold temperature the continuous heating function is started (off <=> function is disabled) */
+    @minValue(-26)
+    @maxValue(10)
+    @step(1)
     value: tempv;
   }
 
   /** frost delay time */
-  @inherit(r_1, w_1)
+  @inherit(ri_1, wi_1)
   @ext(0x3, 0)
-  model FrostOverRideTime {
+  model FrostOverrideTime {
     /** delay before frost protection is activated */
     value: hoursum2;
   }
 
-  /** Manual cooling */
-  @inherit(r_1, w_1)
-  @ext(0x6, 0)
-  model ManualCooling {
-    /** number of days of manual cooling (max. 99, 0=off, set temp via z1CoolingTemp) */
-    value: UIN;
-  }
-
   /** Global System OFF */
-  @inherit(r_1, wi_1)
+  @inherit(r_1, w_1)
   @ext(0x7, 0)
   model GlobalSystemOff {
-    /** For switching system off */
     value: yesno;
   }
 
@@ -72,10 +138,40 @@ namespace _ctls3 {
   }
 
   /** max room humidity */
-  @inherit(r_1, w_1)
+  @inherit(ri_1, wi_1)
   @ext(0xe, 0)
   model MaxRoomHumidity {
     /** maximum room humidity */
+    value: percent0;
+    @maxLength(3)
+    ign: IGN;
+  }
+
+  /** hybrid manager */
+  @inherit(ri_1, wi_1)
+  @ext(0xf, 0)
+  model HybridManager {
+    value: hmmode;
+  }
+
+  /** tariff aux heater */
+  @inherit(ri_1, wi_1)
+  @ext(0x10, 0)
+  model TariffAuxHeater {
+    value: UIN;
+  }
+
+  /** tariff primary heater low value */
+  @inherit(ri_1, wi_1)
+  @ext(0x11, 0)
+  model TariffPriHeaterLow {
+    value: UIN;
+  }
+
+  /** tariff primary heater high value */
+  @inherit(ri_1, wi_1)
+  @ext(0x12, 0)
+  model TariffPriHeaterHigh {
     value: UIN;
   }
 
@@ -87,11 +183,10 @@ namespace _ctls3 {
     value: yesno;
   }
 
-  /** maximale Speicherladezeit */
+  /** maximum cylinder charging time hwc (15=no limit) */
   @inherit(r_1, w_1)
   @ext(0x17, 0)
   model MaxCylinderChargeTime {
-    /** maximum cylinder charging time */
     value: minutes2;
   }
 
@@ -99,23 +194,72 @@ namespace _ctls3 {
   @inherit(r_1, w_1)
   @ext(0x18, 0)
   model HwcLockTime {
-    /** Sperrzeit WW-Bedarf */
+    /** Lock time hot water current */
     value: minutes2;
   }
 
-  /** pump additional time */
+  /** solar flow rate: preset flow rate solar circuit for solar yield calculation */
   @inherit(r_1, w_1)
+  @ext(0x19, 0)
+  @condition(_ctls3.FM5Config.value, "<=2")
+  model SolarFlowRate {
+    @minValue(0)
+    @unit("l/min")
+    value: EXP;
+  }
+
+  /** pump additional time */
+  @inherit(ri_1, wi_1)
   @ext(0x1b, 0)
   model PumpAdditionalTime {
-    /** Ladepumpe Nachlaufzeit */
+    /** chargepump additional operationtime */
     value: minutes2;
+  }
+
+  /** hc alternative point */
+  @inherit(ri_1, wi_1)
+  @ext(0x22, 0)
+  model HcAlternativePoint {
+    @minValue(-21)
+    @maxValue(40)
+    @step(1)
+    value: tempv;
+  }
+
+  /** hc bivalence point */
+  @inherit(ri_1, wi_1)
+  @ext(0x23, 0)
+  model HcBivalencePoint {
+    @minValue(-20)
+    @maxValue(30)
+    @step(1)
+    value: tempv;
+  }
+
+  /** backup boiler */
+  @inherit(ri_1, wi_1)
+  @ext(0x24, 0)
+  model BackupBoiler {
+    value: backmode2;
+  }
+
+  /** hc emergency temperature */
+  @inherit(ri_1, wi_1)
+  @ext(0x26, 0)
+  model HcEmergencyTemp {
+    @minValue(20)
+    @maxValue(80)
+    @step(1)
+    value: tempv;
   }
 
   /** hysteresis cylinder charge */
   @inherit(r_1, w_1)
   @ext(0x27, 0)
   model CylinderChargeHyst {
-    /** Hysterese Speicherladung */
+    @minValue(3)
+    @maxValue(20)
+    @step(0.5)
     value: calibrationv;
   }
 
@@ -123,96 +267,138 @@ namespace _ctls3 {
   @inherit(r_1, w_1)
   @ext(0x29, 0)
   model CylinderChargeOffset {
-    /** Speicherlad. Offset */
+    @minValue(0)
+    @maxValue(40)
+    @step(1)
     value: calibrationv;
+  }
+
+  /** hwc legionella time */
+  @inherit(r_1, w_1)
+  @ext(0x2a, 0)
+  model HwcLegionellaTime {
+    value: HTI;
+  }
+
+  /** hwc legionella day */
+  @inherit(r_1, w_1)
+  @ext(0x2b, 0)
+  model HwcLegionellaDay {
+    value: daysel3;
   }
 
   /** next maintenance */
   @inherit(r_1, w_1)
   @ext(0x2c, 0)
   model MaintenanceDate {
-    /** Datum nächste Wartung */
     value: date;
   }
 
-  /** date */
+  /** offset outside temperature */
   @inherit(r_1, w_1)
+  @ext(0x2d, 0)
+  model OffsetOutsideTemp {
+    @minValue(-3)
+    @maxValue(3)
+    @step(0.5)
+    value: calibrationv;
+  }
+
+  /** fm5 config: FM5 VR71 module configuration (for VRC720 and FM5 used values are 1 2 3 and 6) */
+  @inherit(r_1, w_1)
+  @ext(0x2f, 0)
+  model FM5Config {
+    @minValue(1)
+    @maxValue(11)
+    value: UIN;
+  }
+
+  /** current date */
+  @inherit(r_1)
   @ext(0x34, 0)
   model Date {
-    /** Aktuelles Datum */
     value: date;
   }
 
-  /** time */
-  @inherit(r_1, w_1)
+  /** current time */
+  @inherit(r_1)
   @ext(0x35, 0)
   model Time {
-    /** Aktuelle Uhrzeit */
     value: HTI;
   }
 
-  /** Systemschema */
-  @inherit(r_1, w_1)
+  /** hydraulic scheme */
+  @inherit(ri_1, wi_1)
   @ext(0x36, 0)
   model HydraulicScheme {
-    /** Systemschema */
+    @minValue(1)
+    @maxValue(16)
     value: UIN;
   }
-  // r;w,Unknown38,(constant 21),3800,tempv,unknown value
+
+  /** cooling outside temperature threshold */
+  @inherit(ri_1, wi_1)
+  @ext(0x38, 0)
+  model CoolingOutsideTempThreshold {
+    @minValue(10)
+    @maxValue(30)
+    @step(1)
+    value: tempv;
+  }
 
   /** water pressure */
   @inherit(r_1)
   @ext(0x39, 0)
   model WaterPressure {
-    /** Wasserdruck */
     value: pressv;
   }
 
+  /** dew point offset */
+  @inherit(ri_1, wi_1)
+  @ext(0x3A, 0)
+  model DewPointOffset {
+    @minValue(-10)
+    @maxValue(10)
+    @step(1)
+    value: tempv;
+  }
+
   /** total solar yield */
-  @inherit(r_1, w_1)
+  @inherit(r_1, wi_1)
   @ext(0x3d, 0)
+  @condition(_ctls3.FM5Config.value, "<=2")
   model SolarYieldTotal {
-    /** Solarertrag gesamt */
     value: energy4;
   }
 
   /** total environmental yield */
-  @inherit(r_1, w_1)
+  @inherit(r_1, wi_1)
   @ext(0x3e, 0)
   model YieldTotal {
-    /** Umweltertrag gesamt */
     value: energy4;
   }
 
-  /** day ventilation speed */
+  /** esco block function */
   @inherit(r_1, w_1)
-  @ext(0x42, 0)
-  model VentilationDay {
-    /** Ventilation speed during day */
-    value: UIN;
+  @ext(0x45, 0)
+  model ESCO {
+    value: escomode;
   }
 
-  /** night ventilation */
-  @inherit(r_1, w_1)
-  @ext(0x43, 0)
-  model VentilationNight {
-    /** Ventilation speed during night */
-    value: UIN;
-  }
-
-  /** hwc max flow temp desired */
+  /** hwc max flow temp */
   @inherit(r_1, w_1)
   @ext(0x46, 0)
-  model HwcMaxFlowTempDesired {
-    /** maximum flow temperature setpoint of Hwc */
+  model HwcFlowTempMax {
+    @minValue(15)
+    @maxValue(80)
+    @step(1)
     value: tempv;
   }
 
-  /** system flow temp */
+  /** system flow temperature */
   @inherit(r_1)
   @ext(0x4b, 0)
   model SystemFlowTemp {
-    /** Systemvorlauf */
     value: tempv;
   }
 
@@ -220,256 +406,308 @@ namespace _ctls3 {
   @inherit(r_1, w_1)
   @ext(0x4d, 0)
   model MultiRelaySetting {
-    value: mamode;
+    value: mamode2;
   }
 
-  /** this months fuel consumption heating */
-  @inherit(r_1, w_1)
+  /** this month fuel consumption heating */
+  @inherit(r_1)
   @ext(0x4e, 0)
   model PrFuelSumHcThisMonth {
-    /** Aktueller Monat Brennstoffverbrauch Heizung */
     value: energy4;
   }
 
-  /** this months energy consumption heating */
-  @inherit(r_1, w_1)
+  /** this month energy consumption heating */
+  @inherit(r_1)
   @ext(0x4f, 0)
   model PrEnergySumHcThisMonth {
-    /** Aktueller Monat Stromverbrauch Heizung */
     value: energy4;
   }
 
-  /** this months energy consumption hot water */
-  @inherit(r_1, w_1)
+  /** this month energy consumption hot water */
+  @inherit(r_1)
   @ext(0x50, 0)
   model PrEnergySumHwcThisMonth {
-    /** Aktueller Monat Stromverbrauch hot water */
     value: energy4;
   }
 
-  /** this months fuel consumption hot water */
-  @inherit(r_1, w_1)
+  /** this month fuel consumption hot water */
+  @inherit(r_1)
   @ext(0x51, 0)
   model PrFuelSumHwcThisMonth {
-    /** Aktueller Monat Brennstoffverbrauch hot water */
     value: energy4;
   }
 
-  /** last months fuel consumption heating */
-  @inherit(r_1, w_1)
+  /** last month fuel consumption heating */
+  @inherit(r_1)
   @ext(0x52, 0)
   model PrFuelSumHcLastMonth {
-    /** Letzter Monat Brennstoffverbrauch Heizung */
     value: energy4;
   }
 
-  /** last months energy consumption heating */
-  @inherit(r_1, w_1)
+  /** last month energy consumption heating */
+  @inherit(r_1)
   @ext(0x53, 0)
   model PrEnergySumHcLastMonth {
-    /** Letzter Monat Stromverbrauch Heizung */
     value: energy4;
   }
 
-  /** last months energy consumption hot water */
-  @inherit(r_1, w_1)
+  /** last month energy consumption hot water */
+  @inherit(r_1)
   @ext(0x54, 0)
   model PrEnergySumHwcLastMonth {
-    /** Letzter Monat Stromverbrauch hot water */
     value: energy4;
   }
 
-  /** last months fuel consumption hot water */
-  @inherit(r_1, w_1)
+  /** last month fuel consumption hot water */
+  @inherit(r_1)
   @ext(0x55, 0)
   model PrFuelSumHwcLastMonth {
-    /** Letzter Monat Brennstoffverbrauch hot water */
     value: energy4;
   }
 
   /** total fuel consumption heating */
-  @inherit(r_1, w_1)
+  @inherit(r_1)
   @ext(0x56, 0)
   model PrFuelSumHc {
-    /** Brennstoffverbrauch Heizung gesamt */
     value: energy4;
   }
 
   /** total energy consumption heating */
-  @inherit(r_1, w_1)
+  @inherit(r_1)
   @ext(0x57, 0)
   model PrEnergySumHc {
-    /** Stromverbrauch Heizung gesamt */
     value: energy4;
   }
 
   /** total energy consumption hot water */
-  @inherit(r_1, w_1)
+  @inherit(r_1)
   @ext(0x58, 0)
   model PrEnergySumHwc {
-    /** Stromverbrauch hot water gesamt */
     value: energy4;
   }
 
   /** total fuel consumption hot water */
-  @inherit(r_1, w_1)
+  @inherit(r_1)
   @ext(0x59, 0)
   model PrFuelSumHwc {
-    /** Brennstoffverbrauch hot water gesamt */
+    value: energy4;
+  }
+
+  enum Values_MultiInput {
+    not_connected: 0,
+    circulation: 1,
+    photovoltaic: 2,
+    external_cooling: 3,
+  }
+
+  /** multifunction input configuration */
+  @inherit(r_1, w_1)
+  @ext(0x6a, 0)
+  model MultiInputSetting {
+    @values(Values_MultiInput)
+    value: UIN;
+  }
+
+  enum Values_SystemOperatingState {
+    standby: 0,
+    heating: 1,
+    cooling: 2,
+    dhw: 3,
+  }
+
+  /** cooling release status */
+  @inherit(r_1)
+  @ext(0x9, 0)
+  model CoolingReleaseStatus {
+    value: onoff;
+  }
+
+  /** system operating state */
+  @inherit(r_1)
+  @ext(0x48, 0)
+  model SystemOperatingState {
+    @values(Values_SystemOperatingState)
+    value: UIN;
+  }
+
+  /** total energy consumption cooling */
+  @inherit(r_1)
+  @ext(0xb1, 0)
+  model PrEnergySumCooling {
+    value: energy4;
+  }
+
+  /** this year's energy consumption hot water */
+  @inherit(r_1)
+  @ext(0xbb, 0)
+  model PrEnergySumHwcThisYear {
+    value: energy4;
+  }
+
+  /** last year's energy consumption hot water */
+  @inherit(r_1)
+  @ext(0xbc, 0)
+  model PrEnergySumHwcLastYear {
+    value: energy4;
+  }
+
+  /** last year's energy consumption heating */
+  @inherit(r_1)
+  @ext(0xc0, 0)
+  model PrEnergySumHcLastYear {
+    value: energy4;
+  }
+
+  /** this year's energy consumption heating */
+  @inherit(r_1)
+  @ext(0xc1, 0)
+  model PrEnergySumHcThisYear {
+    value: energy4;
+  }
+
+  /** this month's total energy consumption */
+  @inherit(r_1)
+  @ext(0xc2, 0)
+  model PrEnergySumTotalThisMonth {
+    value: energy4;
+  }
+
+  /** last month's total energy consumption */
+  @inherit(r_1)
+  @ext(0xc3, 0)
+  model PrEnergySumTotalLastMonth {
+    value: energy4;
+  }
+
+  /** this year's total energy consumption */
+  @inherit(r_1)
+  @ext(0xc4, 0)
+  model PrEnergySumTotalThisYear {
+    value: energy4;
+  }
+
+  /** last year's total energy consumption */
+  @inherit(r_1)
+  @ext(0xc5, 0)
+  model PrEnergySumTotalLastYear {
     value: energy4;
   }
 
   /** total energy consumption */
-  @inherit(r_1, w_1)
-  @ext(0x5c, 0)
-  model PrEnergySum {
-    /** Dieses Jahr Stromverbrauch gesamt */
+  @inherit(r_1)
+  @ext(0xc6, 0)
+  model PrEnergySumTotal {
     value: energy4;
   }
 
-  /** total fuel consumption */
-  @inherit(r_1, w_1)
-  @ext(0x5d, 0)
-  model PrFuelSum {
-    /** Dieses Jahr Brennstoffverbrauch gesamt */
+  /** last month's environmental yield */
+  @inherit(r_1)
+  @ext(0xd6, 0)
+  model YieldLastMonth {
     value: energy4;
   }
-  // r;w,Unknown67,(VR70 konfig 1),6700,tempv,unknown value
-  // r;w,Unknown68,(VR70 konfig 1),6800,tempv,unknown value
 
-  /** OpModeEffect */
-  @inherit(r_1, w_1)
-  @ext(0x69, 0)
-  model OpModeEffect {
-    /** selection which heating circuit is affected by changing parameters in the basic display */
-    value: zonesel;
+  /** last year's environmental yield */
+  @inherit(r_1)
+  @ext(0xd7, 0)
+  model YieldLastYear {
+    value: energy4;
   }
 
-  /** installer name 1 */
+  /** this year's environmental yield */
+  @inherit(r_1)
+  @ext(0xd8, 0)
+  model YieldThisYear {
+    value: energy4;
+  }
+
+  /** manual cooling period start date */
+  @inherit(r_1)
+  @ext(0xda, 0)
+  model CoolingStartDate {
+    value: date;
+  }
+
+  /** manual cooling period end date */
+  @inherit(r_1)
+  @ext(0xdb, 0)
+  model CoolingEndDate {
+    value: date;
+  }
+
+  /** this month's environmental yield */
+  @inherit(r_1)
+  @ext(0xe0, 0)
+  model YieldThisMonth {
+    value: energy4;
+  }
+
+  /** holiday cancel trigger */
+  @inherit(r_1)
+  @ext(0xf7, 0)
+  model HolidayCancel {
+    value: UCH;
+  }
+
+  /** intensive ventilation boost */
+  @inherit(r_1)
+  @ext(0xf9, 0)
+  model VentilationBoost {
+    value: onoff;
+  }
+
+  /** installer name 1 (first part) */
   @inherit(r_1, w_1)
   @ext(0x6c, 0)
   model Installer1 {
-    /** installer's name */
+    @minLength(0)
     value: shortname;
   }
 
-  /** installer name 2 */
+  /** installer name 2 (second part) */
   @inherit(r_1, w_1)
   @ext(0x6d, 0)
   model Installer2 {
-    /** installer's name */
+    @minLength(0)
     value: shortname;
   }
 
-  /** phone number 1 */
+  /** phone number 1 (first part) */
   @inherit(r_1, w_1)
   @ext(0x6f, 0)
   model PhoneNumber1 {
-    /** installer's telephone number */
+    @minLength(0)
     value: shortphone;
   }
 
-  /** phone number 2 */
+  /** phone number 2 (second part) */
   @inherit(r_1, w_1)
   @ext(0x70, 0)
   model PhoneNumber2 {
-    /** installer's telephone number */
+    @minLength(0)
     value: shortphone;
-  }
-
-  /** holiday start period */
-  @inherit(r_1, w_1)
-  @ext(0x71, 0)
-  model HolidayStartPeriod {
-    /** start date of holidays */
-    value: hfrom;
-  }
-
-  /** holiday end period */
-  @inherit(r_1, w_1)
-  @ext(0x72, 0)
-  model HolidayEndPeriod {
-    /** end date of holidays */
-    value: hto;
   }
 
   /** outside temperature */
   @inherit(r_1)
   @ext(0x73, 0)
-  model DisplayedOutsideTemp {
-    /** Außentemperatur */
+  model OutsideTemp {
     value: tempv;
-  }
-
-  /** SF mode */
-  @inherit(r_1, w_1)
-  @ext(0x74, 0)
-  model SFMode {
-    value: sfmode;
   }
 
   /** code for installer menu */
-  @inherit(r_1, w_1)
+  @inherit(ri_1, wi_1)
   @ext(0x76, 0)
   model KeyCodeforConfigMenu {
-    /** 000-999; code for the installer's menues */
+    @minValue(0)
+    @maxValue(999)
     value: UIN;
   }
 
-  /** Operation mode */
-  @inherit(r_1, w_1)
-  @ext(0x7b, 0)
-  model OpMode {
-    /** operation mode of all/configured zone(s) matching OpModeEffect */
-    value: opmode;
-  }
-
-  /** operation mode for cooling */
-  @inherit(r_1, w_1)
-  @ext(0x7c, 0)
-  model OpModeCooling {
-    /** operation mode for cooling of all/configured zone(s) */
-    value: opmode;
-  }
-
-  /** operation mode for ventilation */
-  @inherit(r_1, w_1)
-  @ext(0x16, 0)
-  model OpModeVentilation {
-    /** operation mode for ventilation of all/configured zone(s) */
-    value: opmode;
-  }
-
-  /** holiday temperature */
-  @inherit(r_1, w_1)
-  @ext(0x82, 0)
-  model HolidayTemp {
-    /** holiday setpoint */
-    value: tempv;
-  }
-
-  /** bank holiday start period */
-  @inherit(r_1, w_1)
-  @ext(0x83, 0)
-  model BankHolidayStartPeriod {
-    /** start date of bank holidays */
-    value: hfrom;
-  }
-
-  /** bank holiday end period */
-  @inherit(r_1, w_1)
-  @ext(0x84, 0)
-  model BankHolidayEndPeriod {
-    /** end date of bank holidays */
-    value: hto;
-  }
-  // r;w,Unknown85,(constant 0/inf),8500,tempv,unknown value
-
   /** average outside temperature */
-  @inherit(r_1, w_1)
+  @inherit(r_1)
   @ext(0x95, 0)
   model OutsideTempAvg {
-    /** gerundete mittlere Außentemperatur (alle 3h aktualisiert) */
     value: tempv;
   }
 
@@ -477,42 +715,55 @@ namespace _ctls3 {
   @inherit(r_1)
   @ext(0x96, 0)
   model MaintenanceDue {
-    /** zeigt an ob die Wartung fällig ist */
     value: yesno;
   }
 
-  /** hwc storage temperature top */
+  /** green iq */
+  @inherit(r_1)
+  @ext(0x9a, 0)
+  model GreenIQ {
+    value: onoff;
+  }
+
+  /** hwc cylinder temperature top */
   @inherit(r_1)
   @ext(0x9d, 0)
   model HwcStorageTempTop {
-    /** Temp.fühler WW, oben */
     value: tempv;
   }
 
-  /** storage temperature bottom */
+  /** hwc cylinder temperature bottom */
   @inherit(r_1)
   @ext(0x9e, 0)
   model HwcStorageTempBottom {
-    /** Temp.fühler WW, unten */
     value: tempv;
   }
 
-  /** hc storage temperature top */
+  /** hc cylinder temperature top */
   @inherit(r_1)
   @ext(0x9f, 0)
   model HcStorageTempTop {
-    /** Temp.fühler Hz, oben */
     value: tempv;
   }
 
-  /** hc storage temperature bottom */
+  /** hc cylinder temperature bottom */
   @inherit(r_1)
   @ext(0xa0, 0)
   model HcStorageTempBottom {
-    /** Temp.fühler Hz, unten */
     value: tempv;
   }
-  // ##### hot water circuit #####
+
+  /** offset buffer charge */
+  @inherit(r_1, w_1)
+  @ext(0xa2, 0)
+  model BufferChargeOffset {
+    @minValue(0)
+    @maxValue(15)
+    @step(1)
+    value: calibrationv;
+  }
+
+  // ##### Hot water circuit #####
 
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 1, 0)
@@ -526,81 +777,116 @@ namespace _ctls3 {
   @base(MF, 0x24, 0x2, 1, 1, 0)
   model w_2 {}
 
-  /** hwc operation mode */
+  /** hwc enabled */
   @inherit(r_2, w_2)
-  @ext(0x3, 0)
-  model HwcOpMode {
-    /** operation mode of Hwc */
-    value: opmode;
+  @ext(0x1, 0)
+  model HwcEnabled {
+    value: yesno;
   }
 
-  /** hwc temperature desired */
-  @inherit(r_2, w_2)
-  @ext(0x4, 0)
-  model HwcTempDesired {
-    /** setpoint of domestic hot water circuit */
-    value: tempv;
-  }
-
-  /** hwc storage temperature */
+  /** hwc status */
   @inherit(r_2)
-  @ext(0x5, 0)
-  model HwcStorageTemp {
-    /** Speicheristtemperatur */
-    value: tempv;
+  @ext(0xf, 0)
+  model HwcStatus {
+    value: zonestatus2;
   }
 
-  /** hwc flow temperature */
-  @inherit(r_2)
-  @ext(0x8, 0)
-  model HwcFlowTemp {
-    /** desired flow temp for Hwc */
-    value: tempv;
+  @condition(_ctls3.HwcEnabled.value, "1")
+  namespace HotWaterCircuit {
+    /** hwc circulation pump status */
+    @inherit(r_2)
+    @ext(0x2, 0)
+    model HwcCircPumpStatus {
+      value: onoff;
+    }
+
+    /** hwc operation mode */
+    @inherit(r_2, w_2)
+    @ext(0x3, 0)
+    model HwcOpMode {
+      value: opmode2;
+    }
+
+    /** hwc desired temperature */
+    @inherit(r_2, w_2)
+    @ext(0x4, 0)
+    model HwcTempDesired {
+      @minValue(35)
+      @maxValue(70)
+      @step(1)
+      value: tempv;
+    }
+
+    /** hwc cylinder temperature */
+    @inherit(r_2)
+    @ext(0x5, 0)
+    model HwcStorageTemp {
+      value: tempv;
+    }
+
+    /** hwc reheating active */
+    @inherit(r_2)
+    @ext(0x6, 0)
+    model HwcReheatingActive {
+      value: yesno;
+    }
+
+    /** hwc flow desired temperature */
+    @inherit(r_2)
+    @ext(0x8, 0)
+    model HwcFlowTemp {
+      value: tempv;
+    }
+
+    /** hwc holiday start period */
+    @inherit(r_2, w_2)
+    @ext(0x9, 0)
+    model HwcHolidayStartPeriod {
+      value: hfrom;
+    }
+
+    /** hwc holiday end period */
+    @inherit(r_2, w_2)
+    @ext(0xa, 0)
+    model HwcHolidayEndPeriod {
+      value: hto;
+    }
+
+    /** hwc Special Function (SF) mode */
+    @inherit(r_2, w_2)
+    @ext(0xd, 0)
+    model HwcSFMode {
+      value: sfmodehwc;
+    }
+
+    /** hwc holiday start time */
+    @inherit(r_2, w_2)
+    @ext(0x10, 0)
+    model HwcHolidayStartTime {
+      value: HTI;
+    }
+
+    /** hwc holiday end time */
+    @inherit(r_2, w_2)
+    @ext(0x11, 0)
+    model HwcHolidayEndTime {
+      value: HTI;
+    }
   }
 
-  /** hwc holiday start period */
-  @inherit(r_2, w_2)
-  @ext(0x9, 0)
-  model HwcHolidayStartPeriod {
-    /** start date of holidays */
-    value: hfrom;
-  }
-
-  /** hwc holiday end period */
-  @inherit(r_2, w_2)
-  @ext(0xa, 0)
-  model HwcHolidayEndPeriod {
-    /** end date of holidays */
-    value: hto;
-  }
-
-  /** hwc bank holiday start period */
-  @inherit(r_2, w_2)
-  @ext(0xb, 0)
-  model HwcBankHolidayStartPeriod {
-    /** start date of bank holidays */
-    value: hfrom;
-  }
-
-  /** hwc bank holiday end period */
-  @inherit(r_2, w_2)
-  @ext(0xc, 0)
-  model HwcBankHolidayEndPeriod {
-    /** end date of bank holidays */
-    value: hto;
-  }
-
-  /** hwc SF mode */
-  @inherit(r_2, w_2)
-  @ext(0xd, 0)
-  model HwcSFMode {
-    value: sfmode;
-  }
-  // ##### heating circuit 1 #####
+  // ##### Heating circuit 1 #####
 
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 0x2, 0)
   model r_3 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** default *ri for user level "install" */
+  @auth("install")
+  @base(MF, 0x24, 0x2, 0, 0x2, 0)
+  model ri_3 {
     @maxLength(4)
     ign: IGN;
   }
@@ -610,104 +896,236 @@ namespace _ctls3 {
   @base(MF, 0x24, 0x2, 1, 0x2, 0)
   model w_3 {}
 
-  /** CircuitType heating circuit 1 */
+  /** default *wi for user level "install" */
+  @write
+  @auth("install")
+  @base(MF, 0x24, 0x2, 1, 0x2, 0)
+  model wi_3 {}
+
+  /** Circuit type heating circuit 1 */
   @inherit(r_3)
   @ext(0x2, 0)
   model Hc1CircuitType {
-    mctype: mctype;
+    value: hctype;
     @maxLength(1) ign: IGN;
   }
-  // r;w,Hc1Unknown04,(constant 30) temperature heating circuit 1,0400,tempv,unknown value for Hc1
 
-  /** ActualFlowTempDesired heating circuit 1 */
-  @inherit(r_3)
-  @ext(0x7, 0)
-  model Hc1ActualFlowTempDesired {
-    /** current flow temperature setpoint of Hc1 */
+  /** Desired return temperature heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0x4, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "4")
+  model Hc1DesiredReturnTemp {
+    @minValue(15)
+    @maxValue(80)
+    @step(1)
     value: tempv;
   }
 
-  /** FlowTemp heating circuit 1 */
+  /** Dew point monitoring heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0x5, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "1")
+  @condition(_ctls3.Hc1CoolingEnabled.value, "1")
+  @condition(_ctls3.Hc1RoomTempModulation.value, ">=1")
+  model Hc1DewPointMonitoring {
+    value: onoff;
+  }
+
+  /** Cooling enabled heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0x6, 0)
+  model Hc1CoolingEnabled {
+    value: onoff;
+  }
+
+  /** Desired flow temperature heating circuit 1 */
+  @inherit(r_3)
+  @ext(0x7, 0)
+  model Hc1FlowTempDesired {
+    value: tempv;
+  }
+
+  /** Flow temperature heating circuit 1 */
   @inherit(r_3)
   @ext(0x8, 0)
   model Hc1FlowTemp {
-    /** current flow temperature of Hc1 */
     value: tempv;
   }
-  // r;w,Hc1Unknown09,(constant 60) temperature,0900,tempv,unknown value for Hc1
 
-  /** ExcessTemp heating circuit 1 */
+  /** External hot water desired temperature heating circuit 1 */
   @inherit(r_3, w_3)
-  @ext(0xb, 0)
-  model Hc1ExcessTemp {
-    /** excess temperature of Hc1 (flow temperature's setpoint is increased by this value to keep the mixing valve in its control range) */
+  @ext(0x9, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "3")
+  model Hc1ExtHwcTempDesired {
+    value: tempv;
+  }
+
+  /** Dew point offset heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0xa, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "1")
+  @condition(_ctls3.Hc1CoolingEnabled.value, "1")
+  @condition(_ctls3.Hc1RoomTempModulation.value, ">=1")
+  model Hc1DewPointOffset {
+    @minValue(-10)
+    @maxValue(10)
+    @step(1)
     value: calibrationv;
   }
-  // r;w,Hc1Unknown0c,(constant 65) temperature heating circuit 1,0C00,tempv,unknown value for Hc1
-  // r;w,Hc1Unknown0d,(constant 65) temperature heating circuit 1,0D00,tempv,unknown value for Hc1
 
-  /** AutoOffMode heating circuit 1 */
+  /** Excess temperature heating circuit 1 */
   @inherit(r_3, w_3)
-  @ext(0xe, 0)
-  model Hc1AutoOffMode {
-    /** operation of Hc1 during the lowering time; no influence if room temperature modulation is set to thermostat */
-    value: offmode;
+  @ext(0xb, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "1")
+  model Hc1ExcessTemp {
+    /** excess temperature: flow temperature setpoint is increased by this value to keep the mixing valve in its control range */
+    @minValue(0)
+    @maxValue(20)
+    @step(1)
+    value: calibrationv;
   }
 
-  /** HeatCurve heating circuit 1 */
+  /** Desired temperature (fixed) heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0xc, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "2")
+  model Hc1FixedDesiredTemp {
+    @minValue(5)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Setback mode temperature (fixed) heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0xd, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "2")
+  model Hc1SetbackModeTemp {
+    @minValue(0)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Setback mode heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0xe, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "1")
+  model Hc1SetbackMode {
+    value: offmode2;
+  }
+
+  /** Heating curve heating circuit 1 */
   @inherit(r_3, w_3)
   @ext(0xf, 0)
   model Hc1HeatCurve {
-    /** heating curve of Hc1 */
-    value: EXP;
+    value: curvev;
   }
 
-  /** MaxFlowTempDesired heating circuit 1 */
+  /** Heating flow max temperature heating circuit 1 */
   @inherit(r_3, w_3)
   @ext(0x10, 0)
-  model Hc1MaxFlowTempDesired {
-    /** maximum flow temperature setpoint (end emphasis) of Hc1 */
+  model Hc1HeatingFlowTempMax {
+    @minValue(15)
+    @maxValue(90)
+    @step(1)
     value: tempv;
   }
-  // r;w,Hc1Unknown11,(constant 20) temperature heating circuit 1,1100,tempv,unknown value for Hc1
 
-  /** MinFlowTempDesired heating circuit 1 */
+  /** Cooling flow min temperature heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0x11, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "1")
+  @condition(_ctls3.Hc1CoolingEnabled.value, "1")
+  model Hc1CoolingFlowTempMin {
+    /** minimum cooling temperature setpoint Hc1 */
+    @minValue(7)
+    @maxValue(24)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Heating flow min temperature heating circuit 1 */
   @inherit(r_3, w_3)
   @ext(0x12, 0)
-  model Hc1MinFlowTempDesired {
-    /** minimum flow temperature setpoint (end emphasis) of Hc1 */
+  model Hc1HeatingFlowTempMin {
+    @minValue(15)
+    @maxValue(90)
+    @step(1)
     value: tempv;
   }
 
-  /** summer outside switchoff temperature heating circuit 1 */
+  /** External hot water operation mode heating circuit 1 */
+  @inherit(r_3, w_3)
+  @ext(0x13, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "3")
+  model Hc1ExtHwcOpMode {
+    value: opmode2;
+  }
+
+  /** Summer outside switchoff temperature heating circuit 1 */
   @inherit(r_3, w_3)
   @ext(0x14, 0)
   model Hc1SummerTempLimit {
-    /** if outside temperature > summer limit => heating is OFF;applies to comfort and night setback setpoint */
+    @minValue(10)
+    @maxValue(99)
+    @step(1)
     value: tempv;
   }
 
-  /** RoomTempSwitchOn heating circuit 1 */
+  /** Room temperature modulation heating circuit 1 */
   @inherit(r_3, w_3)
   @ext(0x15, 0)
-  model Hc1RoomTempSwitchOn {
-    /** room temperature modulation of Hc1 */
-    value: rcmode;
+  model Hc1RoomTempModulation {
+    value: rcmode2;
   }
 
-  /** MixerMovement heating circuit 1 */
+  /** Screed drying day heating circuit 1 */
+  @inherit(ri_3, wi_3)
+  @ext(0x16, 0)
+  model Hc1ScreedDryingDay {
+    @minValue(0)
+    @maxValue(29)
+    value: UIN;
+  }
+
+  /** Screed drying desired temperature heating circuit 1 */
+  @inherit(ri_3)
+  @ext(0x17, 0)
+  model Hc1ScreedDryingDesiredTemp {
+    @minValue(0)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** External hot water active heating circuit 1 */
+  @inherit(r_3)
+  @ext(0x18, 0)
+  model Hc1ExtHwcActive {
+    value: onoff;
+  }
+
+  /** External heat demand heating circuit 1 */
+  @inherit(r_3)
+  @ext(0x19, 0)
+  model Hc1ExtHeatDemand {
+    value: onoff;
+  }
+
+  /** Mixer movement heating circuit 1 */
   @inherit(r_3)
   @ext(0x1a, 0)
+  @condition(_ctls3.Hc1CircuitType.value, "1")
   model Hc1MixerMovement {
     /** status of mixer (<0 closing, >0 opening) */
     value: EXP;
   }
 
-  /** HeatCurveAdaption heating circuit 1 */
+  /** Heating curve adaption heating circuit 1 */
   @inherit(r_3)
   @ext(0x1c, 0)
   model Hc1HeatCurveAdaption {
-    /** adaption applied to heating curve of Hc1 */
     value: EXP;
   }
 
@@ -715,22 +1133,29 @@ namespace _ctls3 {
   @inherit(r_3, w_3)
   @ext(0x1b, 0)
   model Hc1Status {
-    /** status of zone 1 */
-    value: UCH;
+    value: onoff;
   }
 
-  /** PumpStatus heating circuit 1 */
-  @inherit(r_3, w_3)
+  /** Pump status heating circuit 1 */
+  @inherit(r_3)
   @ext(0x1e, 0)
   model Hc1PumpStatus {
-    /** pump status of zone 1 */
-    value: UIN;
+    value: hcpumpmode;
   }
-  // ##### heating circuit 2 #####
+
+  // ##### Heating circuit 2 #####
 
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 0x2, 1)
   model r_4 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** default *ri for user level "install" */
+  @auth("install")
+  @base(MF, 0x24, 0x2, 0, 0x2, 1)
+  model ri_4 {
     @maxLength(4)
     ign: IGN;
   }
@@ -740,104 +1165,236 @@ namespace _ctls3 {
   @base(MF, 0x24, 0x2, 1, 0x2, 1)
   model w_4 {}
 
-  /** CircuitType heating circuit 2 */
+  /** default *wi for user level "install" */
+  @write
+  @auth("install")
+  @base(MF, 0x24, 0x2, 1, 0x2, 1)
+  model wi_4 {}
+
+  /** Circuit type heating circuit 2 */
   @inherit(r_4)
   @ext(0x2, 0)
   model Hc2CircuitType {
-    mctype: mctype;
+    value: hctype;
     @maxLength(1) ign: IGN;
   }
-  // r;w,Hc2Unknown04,(constant 30) temperature heating circuit 2,0400,tempv,unknown value for Hc2
 
-  /** ActualFlowTempDesired heating circuit 2 */
-  @inherit(r_4)
-  @ext(0x7, 0)
-  model Hc2ActualFlowTempDesired {
-    /** current flow temperature setpoint of Hc2 */
+  /** Desired return temperature heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0x4, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "4")
+  model Hc2DesiredReturnTemp {
+    @minValue(15)
+    @maxValue(80)
+    @step(1)
     value: tempv;
   }
 
-  /** FlowTemp heating circuit 2 */
+  /** Dew point monitoring heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0x5, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "1")
+  @condition(_ctls3.Hc2CoolingEnabled.value, "1")
+  @condition(_ctls3.Hc2RoomTempModulation.value, ">=1")
+  model Hc2DewPointMonitoring {
+    value: onoff;
+  }
+
+  /** Cooling enabled heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0x6, 0)
+  model Hc2CoolingEnabled {
+    value: onoff;
+  }
+
+  /** Desired flow temperature heating circuit 2 */
+  @inherit(r_4)
+  @ext(0x7, 0)
+  model Hc2FlowTempDesired {
+    value: tempv;
+  }
+
+  /** Flow temperature heating circuit 2 */
   @inherit(r_4)
   @ext(0x8, 0)
   model Hc2FlowTemp {
-    /** current flow temperature of Hc2 */
     value: tempv;
   }
-  // r;w,Hc2Unknown09,(constant 60) temperature,0900,tempv,unknown value for Hc2
 
-  /** ExcessTemp heating circuit 2 */
+  /** External hot water desired temperature heating circuit 2 */
   @inherit(r_4, w_4)
-  @ext(0xb, 0)
-  model Hc2ExcessTemp {
-    /** excess temperature of Hc2 (flow temperature's setpoint is increased by this value to keep the mixing valve in its control range) */
+  @ext(0x9, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "3")
+  model Hc2ExtHwcTempDesired {
+    value: tempv;
+  }
+
+  /** Dew point offset heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0xa, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "1")
+  @condition(_ctls3.Hc2CoolingEnabled.value, "1")
+  @condition(_ctls3.Hc2RoomTempModulation.value, ">=1")
+  model Hc2DewPointOffset {
+    @minValue(-10)
+    @maxValue(10)
+    @step(1)
     value: calibrationv;
   }
-  // r;w,Hc2Unknown0c,(constant 65) temperature heating circuit 2,0C00,tempv,unknown value for Hc2
-  // r;w,Hc2Unknown0d,(constant 65) temperature heating circuit 2,0D00,tempv,unknown value for Hc2
 
-  /** AutoOffMode heating circuit 2 */
+  /** Excess temperature heating circuit 2 */
   @inherit(r_4, w_4)
-  @ext(0xe, 0)
-  model Hc2AutoOffMode {
-    /** operation of Hc2 during the lowering time; no influence if room temperature modulation is set to thermostat */
-    value: offmode;
+  @ext(0xb, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "1")
+  model Hc2ExcessTemp {
+    /** excess temperature: flow temperature setpoint is increased by this value to keep the mixing valve in its control range */
+    @minValue(0)
+    @maxValue(20)
+    @step(1)
+    value: calibrationv;
   }
 
-  /** HeatCurve heating circuit 2 */
+  /** Desired temperature (fixed) heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0xc, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "2")
+  model Hc2FixedDesiredTemp {
+    @minValue(5)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Setback mode temperature (fixed) heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0xd, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "2")
+  model Hc2SetbackModeTemp {
+    @minValue(0)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Setback mode heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0xe, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "1")
+  model Hc2SetbackMode {
+    value: offmode2;
+  }
+
+  /** Heating curve heating circuit 2 */
   @inherit(r_4, w_4)
   @ext(0xf, 0)
   model Hc2HeatCurve {
-    /** heating curve of Hc2 */
-    value: EXP;
+    value: curvev;
   }
 
-  /** MaxFlowTempDesired heating circuit 2 */
+  /** Heating flow max temperature heating circuit 2 */
   @inherit(r_4, w_4)
   @ext(0x10, 0)
-  model Hc2MaxFlowTempDesired {
-    /** maximum flow temperature setpoint (end emphasis) of Hc2 */
+  model Hc2HeatingFlowTempMax {
+    @minValue(15)
+    @maxValue(90)
+    @step(1)
     value: tempv;
   }
-  // r;w,Hc2Unknown11,(constant 20) temperature heating circuit 2,1100,tempv,unknown value for Hc2
 
-  /** MinFlowTempDesired heating circuit 2 */
+  /** Cooling flow min temperature heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0x11, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "1")
+  @condition(_ctls3.Hc2CoolingEnabled.value, "1")
+  model Hc2CoolingFlowTempMin {
+    /** minimum cooling temperature setpoint Hc2 */
+    @minValue(7)
+    @maxValue(24)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Heating flow min temperature heating circuit 2 */
   @inherit(r_4, w_4)
   @ext(0x12, 0)
-  model Hc2MinFlowTempDesired {
-    /** minimum flow temperature setpoint (end emphasis) of Hc2 */
+  model Hc2HeatingFlowTempMin {
+    @minValue(15)
+    @maxValue(90)
+    @step(1)
     value: tempv;
   }
 
-  /** summer outside switchoff temperature heating circuit 2 */
+  /** External hot water operation mode heating circuit 2 */
+  @inherit(r_4, w_4)
+  @ext(0x13, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "3")
+  model Hc2ExtHwcOpMode {
+    value: opmode2;
+  }
+
+  /** Summer outside switchoff temperature heating circuit 2 */
   @inherit(r_4, w_4)
   @ext(0x14, 0)
   model Hc2SummerTempLimit {
-    /** if outside temperature > summer limit => heating is OFF;applies to comfort and night setback setpoint */
+    @minValue(10)
+    @maxValue(99)
+    @step(1)
     value: tempv;
   }
 
-  /** RoomTempSwitchOn heating circuit 2 */
+  /** Room temperature modulation heating circuit 2 */
   @inherit(r_4, w_4)
   @ext(0x15, 0)
-  model Hc2RoomTempSwitchOn {
-    /** room temperature modulation of Hc2 */
-    value: rcmode;
+  model Hc2RoomTempModulation {
+    value: rcmode2;
   }
 
-  /** MixerMovement heating circuit 2 */
+  /** Screed drying day heating circuit 2 */
+  @inherit(ri_4, wi_4)
+  @ext(0x16, 0)
+  model Hc2ScreedDryingDay {
+    @minValue(0)
+    @maxValue(29)
+    value: UIN;
+  }
+
+  /** Screed drying desired temperature heating circuit 2 */
+  @inherit(ri_4)
+  @ext(0x17, 0)
+  model Hc2ScreedDryingDesiredTemp {
+    @minValue(0)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** External hot water active heating circuit 2 */
+  @inherit(r_4)
+  @ext(0x18, 0)
+  model Hc2ExtHwcActive {
+    value: onoff;
+  }
+
+  /** External heat demand heating circuit 2 */
+  @inherit(r_4)
+  @ext(0x19, 0)
+  model Hc2ExtHeatDemand {
+    value: onoff;
+  }
+
+  /** Mixer movement heating circuit 2 */
   @inherit(r_4)
   @ext(0x1a, 0)
+  @condition(_ctls3.Hc2CircuitType.value, "1")
   model Hc2MixerMovement {
     /** status of mixer (<0 closing, >0 opening) */
     value: EXP;
   }
 
-  /** HeatCurveAdaption heating circuit 2 */
+  /** Heating curve adaption heating circuit 2 */
   @inherit(r_4)
   @ext(0x1c, 0)
   model Hc2HeatCurveAdaption {
-    /** adaption applied to heating curve of Hc2 */
     value: EXP;
   }
 
@@ -845,22 +1402,29 @@ namespace _ctls3 {
   @inherit(r_4, w_4)
   @ext(0x1b, 0)
   model Hc2Status {
-    /** status of zone 2 */
-    value: UCH;
+    value: onoff;
   }
 
-  /** PumpStatus heating circuit 2 */
-  @inherit(r_4, w_4)
+  /** Pump status heating circuit 2 */
+  @inherit(r_4)
   @ext(0x1e, 0)
   model Hc2PumpStatus {
-    /** pump status of zone 2 */
-    value: UIN;
+    value: hcpumpmode;
   }
-  // ##### heating circuit 3 #####
+
+  // ##### Heating circuit 3 #####
 
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 0x2, 0x2)
   model r_5 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** default *ri for user level "install" */
+  @auth("install")
+  @base(MF, 0x24, 0x2, 0, 0x2, 0x2)
+  model ri_5 {
     @maxLength(4)
     ign: IGN;
   }
@@ -870,104 +1434,236 @@ namespace _ctls3 {
   @base(MF, 0x24, 0x2, 1, 0x2, 0x2)
   model w_5 {}
 
-  /** CircuitType heating circuit 3 */
+  /** default *wi for user level "install" */
+  @write
+  @auth("install")
+  @base(MF, 0x24, 0x2, 1, 0x2, 0x2)
+  model wi_5 {}
+
+  /** Circuit type heating circuit 3 */
   @inherit(r_5)
   @ext(0x2, 0)
   model Hc3CircuitType {
-    mctype: mctype;
+    value: hctype;
     @maxLength(1) ign: IGN;
   }
-  // r;w,Hc3Unknown04,(constant 30) temperature heating circuit 3,0400,tempv,unknown value for Hc3
 
-  /** ActualFlowTempDesired heating circuit 3 */
-  @inherit(r_5)
-  @ext(0x7, 0)
-  model Hc3ActualFlowTempDesired {
-    /** current flow temperature setpoint of Hc3 */
+  /** Desired return temperature heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0x4, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "4")
+  model Hc3DesiredReturnTemp {
+    @minValue(15)
+    @maxValue(80)
+    @step(1)
     value: tempv;
   }
 
-  /** FlowTemp heating circuit 3 */
+  /** Dew point monitoring heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0x5, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "1")
+  @condition(_ctls3.Hc3CoolingEnabled.value, "1")
+  @condition(_ctls3.Hc3RoomTempModulation.value, ">=1")
+  model Hc3DewPointMonitoring {
+    value: onoff;
+  }
+
+  /** Cooling enabled heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0x6, 0)
+  model Hc3CoolingEnabled {
+    value: onoff;
+  }
+
+  /** Desired flow temperature heating circuit 3 */
+  @inherit(r_5)
+  @ext(0x7, 0)
+  model Hc3FlowTempDesired {
+    value: tempv;
+  }
+
+  /** Flow temperature heating circuit 3 */
   @inherit(r_5)
   @ext(0x8, 0)
   model Hc3FlowTemp {
-    /** current flow temperature of Hc3 */
     value: tempv;
   }
-  // r;w,Hc3Unknown09,(constant 60) temperature,0900,tempv,unknown value for Hc3
 
-  /** ExcessTemp heating circuit 3 */
+  /** External hot water desired temperature heating circuit 3 */
   @inherit(r_5, w_5)
-  @ext(0xb, 0)
-  model Hc3ExcessTemp {
-    /** excess temperature of Hc3 (flow temperature's setpoint is increased by this value to keep the mixing valve in its control range) */
+  @ext(0x9, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "3")
+  model Hc3ExtHwcTempDesired {
+    value: tempv;
+  }
+
+  /** Dew point offset heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0xa, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "1")
+  @condition(_ctls3.Hc3CoolingEnabled.value, "1")
+  @condition(_ctls3.Hc3RoomTempModulation.value, ">=1")
+  model Hc3DewPointOffset {
+    @minValue(-10)
+    @maxValue(10)
+    @step(1)
     value: calibrationv;
   }
-  // r;w,Hc3Unknown0c,(constant 65) temperature heating circuit 3,0C00,tempv,unknown value for Hc3
-  // r;w,Hc3Unknown0d,(constant 65) temperature heating circuit 3,0D00,tempv,unknown value for Hc3
 
-  /** AutoOffMode heating circuit 3 */
+  /** Excess temperature heating circuit 3 */
   @inherit(r_5, w_5)
-  @ext(0xe, 0)
-  model Hc3AutoOffMode {
-    /** operation of Hc3 during the lowering time; no influence if room temperature modulation is set to thermostat */
-    value: offmode;
+  @ext(0xb, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "1")
+  model Hc3ExcessTemp {
+    /** excess temperature: flow temperature setpoint is increased by this value to keep the mixing valve in its control range */
+    @minValue(0)
+    @maxValue(20)
+    @step(1)
+    value: calibrationv;
   }
 
-  /** HeatCurve heating circuit 3 */
+  /** Desired temperature (fixed) heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0xc, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "2")
+  model Hc3FixedDesiredTemp {
+    @minValue(5)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Setback mode temperature (fixed) heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0xd, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "2")
+  model Hc3SetbackModeTemp {
+    @minValue(0)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Setback mode heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0xe, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "1")
+  model Hc3SetbackMode {
+    value: offmode2;
+  }
+
+  /** Heating curve heating circuit 3 */
   @inherit(r_5, w_5)
   @ext(0xf, 0)
   model Hc3HeatCurve {
-    /** heating curve of Hc3 */
-    value: EXP;
+    value: curvev;
   }
 
-  /** MaxFlowTempDesired heating circuit 3 */
+  /** Heating flow max temperature heating circuit 3 */
   @inherit(r_5, w_5)
   @ext(0x10, 0)
-  model Hc3MaxFlowTempDesired {
-    /** maximum flow temperature setpoint (end emphasis) of Hc3 */
+  model Hc3HeatingFlowTempMax {
+    @minValue(15)
+    @maxValue(90)
+    @step(1)
     value: tempv;
   }
-  // r;w,Hc3Unknown11,(constant 20) temperature heating circuit 3,1100,tempv,unknown value for Hc3
 
-  /** MinFlowTempDesired heating circuit 3 */
+  /** Cooling flow min temperature heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0x11, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "1")
+  @condition(_ctls3.Hc3CoolingEnabled.value, "1")
+  model Hc3CoolingFlowTempMin {
+    /** minimum cooling temperature setpoint Hc1 */
+    @minValue(7)
+    @maxValue(24)
+    @step(1)
+    value: tempv;
+  }
+
+  /** Heating flow min temperature heating circuit 3 */
   @inherit(r_5, w_5)
   @ext(0x12, 0)
-  model Hc3MinFlowTempDesired {
-    /** minimum flow temperature setpoint (end emphasis) of Hc3 */
+  model Hc3HeatingFlowTempMin {
+    @minValue(15)
+    @maxValue(90)
+    @step(1)
     value: tempv;
   }
 
-  /** summer outside switchoff temperature heating circuit 3 */
+  /** External hot water operation mode heating circuit 3 */
+  @inherit(r_5, w_5)
+  @ext(0x13, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "3")
+  model Hc3ExtHwcOpMode {
+    value: opmode2;
+  }
+
+  /** Summer outside switchoff temperature heating circuit 3 */
   @inherit(r_5, w_5)
   @ext(0x14, 0)
   model Hc3SummerTempLimit {
-    /** if outside temperature > summer limit => heating is OFF;applies to comfort and night setback setpoint */
+    @minValue(10)
+    @maxValue(99)
+    @step(1)
     value: tempv;
   }
 
-  /** RoomTempSwitchOn heating circuit 3 */
+  /** Room temperature modulation heating circuit 3 */
   @inherit(r_5, w_5)
   @ext(0x15, 0)
-  model Hc3RoomTempSwitchOn {
-    /** room temperature modulation of Hc3 */
-    value: rcmode;
+  model Hc3RoomTempModulation {
+    value: rcmode2;
   }
 
-  /** MixerMovement heating circuit 3 */
+  /** Screed drying day heating circuit 3 */
+  @inherit(ri_5, wi_5)
+  @ext(0x16, 0)
+  model Hc3ScreedDryingDay {
+    @minValue(0)
+    @maxValue(29)
+    value: UIN;
+  }
+
+  /** Screed drying desired temperature heating circuit 3 */
+  @inherit(ri_5)
+  @ext(0x17, 0)
+  model Hc3ScreedDryingDesiredTemp {
+    @minValue(0)
+    @maxValue(90)
+    @step(1)
+    value: tempv;
+  }
+
+  /** External hot water active heating circuit 3 */
+  @inherit(r_5)
+  @ext(0x18, 0)
+  model Hc3ExtHwcActive {
+    value: onoff;
+  }
+
+  /** External heat demand heating circuit 3 */
+  @inherit(r_5)
+  @ext(0x19, 0)
+  model Hc3ExtHeatDemand {
+    value: onoff;
+  }
+
+  /** Mixer movement heating circuit 3 */
   @inherit(r_5)
   @ext(0x1a, 0)
+  @condition(_ctls3.Hc3CircuitType.value, "1")
   model Hc3MixerMovement {
     /** status of mixer (<0 closing, >0 opening) */
     value: EXP;
   }
 
-  /** HeatCurveAdaption heating circuit 3 */
+  /** Heating curve adaption heating circuit 3 */
   @inherit(r_5)
   @ext(0x1c, 0)
   model Hc3HeatCurveAdaption {
-    /** adaption applied to heating curve of Hc3 */
     value: EXP;
   }
 
@@ -975,18 +1671,17 @@ namespace _ctls3 {
   @inherit(r_5, w_5)
   @ext(0x1b, 0)
   model Hc3Status {
-    /** status of zone 2 */
-    value: UCH;
+    value: onoff;
   }
 
-  /** PumpStatus heating circuit 3 */
-  @inherit(r_5, w_5)
+  /** Pump status heating circuit 3 */
+  @inherit(r_5)
   @ext(0x1e, 0)
   model Hc3PumpStatus {
-    /** pump status of zone 3 */
-    value: UIN;
+    value: hcpumpmode;
   }
-  // ##### zone 1 #####
+
+  // ##### Zone 1 #####
 
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 0x3, 0)
@@ -1002,17 +1697,18 @@ namespace _ctls3 {
 
   /** cooling operation mode zone 1 */
   @inherit(r_6, w_6)
-  @ext(1, 0)
-  model Z1OpModeCooling {
-    /** operation mode for cooling of zone 1 */
-    value: opmode;
+  @ext(0x1, 0)
+  model Z1CoolingOpMode {
+    value: opmode2;
   }
 
-  /** cooling setpoint zone 1 */
+  /** cooling setback temperature zone 1 */
   @inherit(r_6, w_6)
   @ext(0x2, 0)
-  model Z1CoolingTemp {
-    /** desired cooling setpoint for zone 1 */
+  model Z1CoolingSetbackTemp {
+    @minValue(15)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
@@ -1020,7 +1716,6 @@ namespace _ctls3 {
   @inherit(r_6, w_6)
   @ext(0x3, 0)
   model Z1HolidayStartPeriod {
-    /** start date of holidays for zone 1 */
     value: hfrom;
   }
 
@@ -1028,7 +1723,6 @@ namespace _ctls3 {
   @inherit(r_6, w_6)
   @ext(0x4, 0)
   model Z1HolidayEndPeriod {
-    /** end date of holidays for zone 1 */
     value: hto;
   }
 
@@ -1036,88 +1730,58 @@ namespace _ctls3 {
   @inherit(r_6, w_6)
   @ext(0x5, 0)
   model Z1HolidayTemp {
-    /** holiday setpoint for zone 1 */
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** operation mode zone 1 */
+  /** heating operation mode zone 1 */
   @inherit(r_6, w_6)
   @ext(0x6, 0)
   model Z1OpMode {
-    /** operation mode of zone 1 */
-    value: opmode;
-  }
-
-  /** desired temperature zone 1 */
-  @inherit(r_6, w_6)
-  @ext(0x22, 0)
-  model Z1DayTemp {
-    /** day setpoint for zone 1 */
-    value: tempv;
+    value: opmode2;
   }
 
   /** quick veto temperature zone 1 */
   @inherit(r_6, w_6)
   @ext(0x8, 0)
   model Z1QuickVetoTemp {
-    /** manual override setpoint for zone 1 */
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** Room humidity (Zone 1 only?) */
-  @id(MF, 0x24, 0x6, 0, 0x9, 1, 0x07, 0)
-  model RoomHumidity {
-    @maxLength(4)
-    ign: IGN;
-
-    value: percentv;
-  }
-
-  /** night temperature zone 1 */
+  /** heating setback temperature zone 1 */
   @inherit(r_6, w_6)
   @ext(0x9, 0)
-  model Z1NightTemp {
-    /** night setpoint for zone 1 */
+  model Z1SetbackTemp {
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** bank holiday start zone 1 */
-  @inherit(r_6, w_6)
-  @ext(0xc, 0)
-  model Z1BankHolidayStartPeriod {
-    /** start date of bank holidays for zone 1 */
-    value: hfrom;
-  }
-
-  /** bank holiday end zone 1 */
-  @inherit(r_6, w_6)
-  @ext(0xd, 0)
-  model Z1BankHolidayEndPeriod {
-    /** end date of bank holidays for zone 1 */
-    value: hto;
-  }
-
-  /** SF mode zone 1 */
+  /** Special Function (SF) mode zone 1 */
   @inherit(r_6, w_6)
   @ext(0xe, 0)
   model Z1SFMode {
-    value: sfmode;
+    value: sfmodezone;
   }
 
   /** room temperature zone 1 */
   @inherit(r_6)
   @ext(0xf, 0)
   model Z1RoomTemp {
-    /** current room temperature in zone 1 */
     value: tempv;
   }
 
   /** valve status zone 1 */
-  @inherit(r_6, w_6)
+  @inherit(r_6)
   @ext(0x12, 0)
   model Z1ValveStatus {
-    /** valve status of zone 1 */
-    value: UCH;
+    value: openclose;
   }
 
   /** room zone mapping zone 1 */
@@ -1128,11 +1792,10 @@ namespace _ctls3 {
     value: zmapping;
   }
 
-  /** room temperature desired zone 1 */
-  @inherit(r_6, w_6)
+  /** heating room temperature desired zone 1 */
+  @inherit(r_6)
   @ext(0x14, 0)
-  model Z1ActualRoomTempDesired {
-    /** current room setpoint considering all basic conditions passed to the control algorithms */
+  model Z1TempDesired {
     value: tempv;
   }
 
@@ -1140,15 +1803,14 @@ namespace _ctls3 {
   @inherit(r_6)
   @ext(0x15, 0)
   model Z1CoolingTempDesired {
-    /** current cooling room setpoint used by the control algorithms */
     value: tempv;
   }
 
-  /** Kurzbezeichnung zone 1 */
+  /** short name of zone 1 */
   @inherit(r_6, w_6)
   @ext(0x16, 0)
   model Z1Shortname {
-    /** short name of zone 1 */
+    @minLength(0)
     value: shortname;
   }
 
@@ -1156,7 +1818,7 @@ namespace _ctls3 {
   @inherit(r_6, w_6)
   @ext(0x17, 0)
   model Z1Name1 {
-    /** name of zone 1 */
+    @minLength(0)
     value: zname;
   }
 
@@ -1164,18 +1826,105 @@ namespace _ctls3 {
   @inherit(r_6, w_6)
   @ext(0x18, 0)
   model Z1Name2 {
-    /** name of zone 1 */
+    @minLength(0)
     value: zname;
+  }
+
+  /** heating time slot active zone 1 */
+  @inherit(r_6)
+  @ext(0x19, 0)
+  model Z1TimeSlotActive {
+    value: yesno;
+  }
+
+  /** cooling time slot active zone 1 */
+  @inherit(r_6)
+  @ext(0x1A, 0)
+  model Z1CoolingTimeSlotActive {
+    value: yesno;
+  }
+
+  /** zone 1 status */
+  @inherit(r_6)
+  @ext(0x1b, 0)
+  model Z1Status {
+    value: zonestatus3;
+  }
+
+  /** quick veto end time zone 1 */
+  @inherit(r_6)
+  @ext(0x1e, 0)
+  model Z1QuickVetoEndTime {
+    value: HTI;
+  }
+
+  /** end time of holidays for zone 1 */
+  @inherit(r_6, w_6)
+  @ext(0x20, 0)
+  model Z1HolidayEndTime {
+    value: HTI;
+  }
+
+  /** start time of holidays for zone 1 */
+  @inherit(r_6, w_6)
+  @ext(0x21, 0)
+  model Z1HolidayStartTime {
+    value: HTI;
+  }
+
+  /** manual heating setpoint zone 1 */
+  @inherit(r_6, w_6)
+  @ext(0x22, 0)
+  model Z1ManualTemp {
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
+    value: tempv;
   }
 
   /** manual cooling setpoint zone 1 */
   @inherit(r_6, w_6)
   @ext(0x23, 0)
   model Z1CoolingManualTemp {
-    /** manual cooling setpoint for zone 1 */
+    @minValue(15)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
-  // ##### zone 2 #####
+
+  /** quick veto end date zone 1 */
+  @inherit(r_6)
+  @ext(0x24, 0)
+  model Z1QuickVetoEndDate {
+    value: date;
+  }
+
+  /** quick veto duration zone 1 */
+  @inherit(r_6, w_6)
+  @ext(0x26, 0)
+  model Z1QuickVetoDuration {
+    @minValue(0.5)
+    @maxValue(12)
+    @step(0.5)
+    @unit("h")
+    value: EXP;
+  }
+
+  /** room humidity zone 1 */
+  @inherit(r_6)
+  @ext(0x28, 0)
+  model Z1RoomHumidity {
+    value: percentv;
+  }
+
+  /** heating demand state zone 1 */
+  @inherit(r_6)
+  @ext(0x2c, 0)
+  model Z1HeatingState {
+    value: onoff;
+  }
+
+  // ##### Zone 2 #####
 
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 0x3, 1)
@@ -1191,17 +1940,18 @@ namespace _ctls3 {
 
   /** cooling operation mode zone 2 */
   @inherit(r_7, w_7)
-  @ext(1, 0)
-  model Z2OpModeCooling {
-    /** operation mode for cooling of zone 2 */
-    value: opmode;
+  @ext(0x1, 0)
+  model Z2CoolingOpMode {
+    value: opmode2;
   }
 
-  /** cooling setpoint zone 2 */
+  /** cooling setback temperature zone 2 */
   @inherit(r_7, w_7)
   @ext(0x2, 0)
-  model Z2CoolingTemp {
-    /** desired cooling setpoint for zone 2 */
+  model Z2CoolingSetbackTemp {
+    @minValue(15)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
@@ -1209,7 +1959,6 @@ namespace _ctls3 {
   @inherit(r_7, w_7)
   @ext(0x3, 0)
   model Z2HolidayStartPeriod {
-    /** start date of holidays for zone 2 */
     value: hfrom;
   }
 
@@ -1217,7 +1966,6 @@ namespace _ctls3 {
   @inherit(r_7, w_7)
   @ext(0x4, 0)
   model Z2HolidayEndPeriod {
-    /** end date of holidays for zone 2 */
     value: hto;
   }
 
@@ -1225,79 +1973,58 @@ namespace _ctls3 {
   @inherit(r_7, w_7)
   @ext(0x5, 0)
   model Z2HolidayTemp {
-    /** holiday setpoint for zone 2 */
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** operation mode zone 2 */
+  /** heating operation mode zone 2 */
   @inherit(r_7, w_7)
   @ext(0x6, 0)
   model Z2OpMode {
-    /** operation mode of zone 2 */
-    value: opmode;
-  }
-
-  /** desired temperature zone 2 */
-  @inherit(r_7, w_7)
-  @ext(0x22, 0)
-  model Z2DayTemp {
-    /** day setpoint for zone 2 */
-    value: tempv;
+    value: opmode2;
   }
 
   /** quick veto temperature zone 2 */
   @inherit(r_7, w_7)
   @ext(0x8, 0)
   model Z2QuickVetoTemp {
-    /** manual override setpoint for zone 2 */
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** night temperature zone 2 */
+  /** heating setback temperature zone 2 */
   @inherit(r_7, w_7)
   @ext(0x9, 0)
-  model Z2NightTemp {
-    /** night setpoint for zone 2 */
+  model Z2SetbackTemp {
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** bank holiday start zone 2 */
-  @inherit(r_7, w_7)
-  @ext(0xc, 0)
-  model Z2BankHolidayStartPeriod {
-    /** start date of bank holidays for zone 2 */
-    value: hfrom;
-  }
-
-  /** bank holiday end zone 2 */
-  @inherit(r_7, w_7)
-  @ext(0xd, 0)
-  model Z2BankHolidayEndPeriod {
-    /** end date of bank holidays for zone 2 */
-    value: hto;
-  }
-
-  /** SF mode zone 2 */
+  /** Special Function (SF) mode zone 2 */
   @inherit(r_7, w_7)
   @ext(0xe, 0)
   model Z2SFMode {
-    value: sfmode;
+    value: sfmodezone;
   }
 
   /** room temperature zone 2 */
   @inherit(r_7)
   @ext(0xf, 0)
   model Z2RoomTemp {
-    /** current room temperature in zone 2 */
     value: tempv;
   }
 
   /** valve status zone 2 */
-  @inherit(r_7, w_7)
+  @inherit(r_7)
   @ext(0x12, 0)
   model Z2ValveStatus {
-    /** valve status of zone 2 */
-    value: UCH;
+    value: openclose;
   }
 
   /** room zone mapping zone 2 */
@@ -1305,14 +2032,13 @@ namespace _ctls3 {
   @ext(0x13, 0)
   model Z2RoomZoneMapping {
     /** configures which room temperature is assigned to zone 2 */
-    value: zmapping;
+    value: zmapping2;
   }
 
-  /** room temperature desired zone 2 */
-  @inherit(r_7, w_7)
+  /** heating room temperature desired zone 2 */
+  @inherit(r_7)
   @ext(0x14, 0)
-  model Z2ActualRoomTempDesired {
-    /** current room setpoint considering all basic conditions passed to the control algorithms */
+  model Z2TempDesired {
     value: tempv;
   }
 
@@ -1320,15 +2046,14 @@ namespace _ctls3 {
   @inherit(r_7)
   @ext(0x15, 0)
   model Z2CoolingTempDesired {
-    /** current cooling room setpoint used by the control algorithms */
     value: tempv;
   }
 
-  /** Kurzbezeichnung zone 2 */
+  /** short name of zone 2 */
   @inherit(r_7, w_7)
   @ext(0x16, 0)
   model Z2Shortname {
-    /** short name of zone 2 */
+    @minLength(0)
     value: shortname;
   }
 
@@ -1336,7 +2061,7 @@ namespace _ctls3 {
   @inherit(r_7, w_7)
   @ext(0x17, 0)
   model Z2Name1 {
-    /** name of zone 2 */
+    @minLength(0)
     value: zname;
   }
 
@@ -1344,18 +2069,105 @@ namespace _ctls3 {
   @inherit(r_7, w_7)
   @ext(0x18, 0)
   model Z2Name2 {
-    /** name of zone 2 */
+    @minLength(0)
     value: zname;
+  }
+
+  /** heating time slot active zone 2 */
+  @inherit(r_7)
+  @ext(0x19, 0)
+  model Z2TimeSlotActive {
+    value: yesno;
+  }
+
+  /** cooling time slot active zone 2 */
+  @inherit(r_7)
+  @ext(0x1A, 0)
+  model Z2CoolingTimeSlotActive {
+    value: yesno;
+  }
+
+  /** zone 2 status */
+  @inherit(r_7)
+  @ext(0x1b, 0)
+  model Z2Status {
+    value: zonestatus3;
+  }
+
+  /** quick veto end time zone 2 */
+  @inherit(r_7)
+  @ext(0x1e, 0)
+  model Z2QuickVetoEndTime {
+    value: HTI;
+  }
+
+  /** end time of holidays for zone 2 */
+  @inherit(r_7, w_7)
+  @ext(0x20, 0)
+  model Z2HolidayEndTime {
+    value: HTI;
+  }
+
+  /** start time of holidays for zone 2 */
+  @inherit(r_7, w_7)
+  @ext(0x21, 0)
+  model Z2HolidayStartTime {
+    value: HTI;
+  }
+
+  /** manual heating setpoint zone 2 */
+  @inherit(r_7, w_7)
+  @ext(0x22, 0)
+  model Z2ManualTemp {
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
+    value: tempv;
   }
 
   /** manual cooling setpoint zone 2 */
   @inherit(r_7, w_7)
   @ext(0x23, 0)
   model Z2CoolingManualTemp {
-    /** manual cooling setpoint for zone 2 */
+    @minValue(15)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
-  // ##### zone 3 #####
+
+  /** quick veto end date zone 2 */
+  @inherit(r_7)
+  @ext(0x24, 0)
+  model Z2QuickVetoEndDate {
+    value: date;
+  }
+
+  /** quick veto duration zone 2 */
+  @inherit(r_7, w_7)
+  @ext(0x26, 0)
+  model Z2QuickVetoDuration {
+    @minValue(0.5)
+    @maxValue(12)
+    @step(0.5)
+    @unit("h")
+    value: EXP;
+  }
+
+  /** room humidity zone 2 */
+  @inherit(r_7)
+  @ext(0x28, 0)
+  model Z2RoomHumidity {
+    value: percentv;
+  }
+
+  /** heating demand state zone 2 */
+  @inherit(r_7)
+  @ext(0x2c, 0)
+  model Z2HeatingState {
+    value: onoff;
+  }
+
+  // ##### Zone 3 #####
 
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 0x3, 0x2)
@@ -1371,17 +2183,18 @@ namespace _ctls3 {
 
   /** cooling operation mode zone 3 */
   @inherit(r_8, w_8)
-  @ext(1, 0)
-  model Z3OpModeCooling {
-    /** operation mode for cooling of zone 3 */
-    value: opmode;
+  @ext(0x1, 0)
+  model Z3CoolingOpMode {
+    value: opmode2;
   }
 
-  /** cooling setpoint zone 3 */
+  /** cooling setback zone 3 */
   @inherit(r_8, w_8)
   @ext(0x2, 0)
-  model Z3CoolingTemp {
-    /** desired cooling setpoint for zone 3 */
+  model Z3CoolingSetbackTemp {
+    @minValue(15)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
@@ -1389,7 +2202,6 @@ namespace _ctls3 {
   @inherit(r_8, w_8)
   @ext(0x3, 0)
   model Z3HolidayStartPeriod {
-    /** start date of holidays for zone 3 */
     value: hfrom;
   }
 
@@ -1397,7 +2209,6 @@ namespace _ctls3 {
   @inherit(r_8, w_8)
   @ext(0x4, 0)
   model Z3HolidayEndPeriod {
-    /** end date of holidays for zone 3 */
     value: hto;
   }
 
@@ -1405,79 +2216,58 @@ namespace _ctls3 {
   @inherit(r_8, w_8)
   @ext(0x5, 0)
   model Z3HolidayTemp {
-    /** holiday setpoint for zone 3 */
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** operation mode zone 3 */
+  /** heating operation mode zone 3 */
   @inherit(r_8, w_8)
   @ext(0x6, 0)
   model Z3OpMode {
-    /** operation mode of zone 3 */
-    value: opmode;
-  }
-
-  /** desired temperature zone 3 */
-  @inherit(r_8, w_8)
-  @ext(0x22, 0)
-  model Z3DayTemp {
-    /** day setpoint for zone 3 */
-    value: tempv;
+    value: opmode2;
   }
 
   /** quick veto temperature zone 3 */
   @inherit(r_8, w_8)
   @ext(0x8, 0)
   model Z3QuickVetoTemp {
-    /** manual override setpoint for zone 3 */
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** night temperature zone 3 */
+  /** setback temperature zone 3 */
   @inherit(r_8, w_8)
   @ext(0x9, 0)
-  model Z3NightTemp {
-    /** night setpoint for zone 3 */
+  model Z3SetbackTemp {
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
 
-  /** bank holiday start zone 3 */
-  @inherit(r_8, w_8)
-  @ext(0xc, 0)
-  model Z3BankHolidayStartPeriod {
-    /** start date of bank holidays for zone 3 */
-    value: hfrom;
-  }
-
-  /** bank holiday end zone 3 */
-  @inherit(r_8, w_8)
-  @ext(0xd, 0)
-  model Z3BankHolidayEndPeriod {
-    /** end date of bank holidays for zone 3 */
-    value: hto;
-  }
-
-  /** SF mode zone 3 */
+  /** Special Function (SF) mode zone 3 */
   @inherit(r_8, w_8)
   @ext(0xe, 0)
   model Z3SFMode {
-    value: sfmode;
+    value: sfmodezone;
   }
 
   /** room temperature zone 3 */
   @inherit(r_8)
   @ext(0xf, 0)
   model Z3RoomTemp {
-    /** current room temperature in zone 3 */
     value: tempv;
   }
 
   /** valve status zone 3 */
-  @inherit(r_8, w_8)
+  @inherit(r_8)
   @ext(0x12, 0)
   model Z3ValveStatus {
-    /** valve status of zone 3 */
-    value: UCH;
+    value: openclose;
   }
 
   /** room zone mapping zone 3 */
@@ -1485,14 +2275,13 @@ namespace _ctls3 {
   @ext(0x13, 0)
   model Z3RoomZoneMapping {
     /** configures which room temperature is assigned to zone 3 */
-    value: zmapping;
+    value: zmapping2;
   }
 
-  /** room temperature desired zone 3 */
-  @inherit(r_8, w_8)
+  /** heating room temperature desired zone 3 */
+  @inherit(r_8)
   @ext(0x14, 0)
-  model Z3ActualRoomTempDesired {
-    /** current room setpoint considering all basic conditions passed to the control algorithms */
+  model Z3TempDesired {
     value: tempv;
   }
 
@@ -1500,725 +2289,1604 @@ namespace _ctls3 {
   @inherit(r_8)
   @ext(0x15, 0)
   model Z3CoolingTempDesired {
-    /** current cooling room setpoint used by the control algorithms */
     value: tempv;
   }
 
-  /** shortlabel zone 3 */
+  /** short name of zone 3 */
   @inherit(r_8, w_8)
   @ext(0x16, 0)
   model Z3Shortname {
-    /** short name of zone 3 */
+    @minLength(0)
     value: shortname;
   }
 
-  /** label zone 3 part 1 */
+  /** zone 3 label (first part) */
   @inherit(r_8, w_8)
   @ext(0x17, 0)
   model Z3Name1 {
-    /** name of zone 3 */
+    @minLength(0)
     value: zname;
   }
 
-  /** label zone 3 part 2 */
+  /** zone 3 label (second part) */
   @inherit(r_8, w_8)
   @ext(0x18, 0)
   model Z3Name2 {
-    /** name of zone 3 */
+    @minLength(0)
     value: zname;
+  }
+
+  /** heating time slot active zone 3 */
+  @inherit(r_8)
+  @ext(0x19, 0)
+  model Z3TimeSlotActive {
+    value: yesno;
+  }
+
+  /** cooling time slot active zone 3 */
+  @inherit(r_8)
+  @ext(0x1A, 0)
+  model Z3CoolingTimeSlotActive {
+    value: yesno;
+  }
+
+  /** zone 3 status */
+  @inherit(r_8)
+  @ext(0x1b, 0)
+  model Z3Status {
+    value: zonestatus3;
+  }
+
+  /** quick veto end time zone 3 */
+  @inherit(r_8)
+  @ext(0x1e, 0)
+  model Z3QuickVetoEndTime {
+    value: HTI;
+  }
+
+  /** end time of holidays for zone 3 */
+  @inherit(r_8, w_8)
+  @ext(0x20, 0)
+  model Z3HolidayEndTime {
+    value: HTI;
+  }
+
+  /** start time of holidays for zone 3 */
+  @inherit(r_8, w_8)
+  @ext(0x21, 0)
+  model Z3HolidayStartTime {
+    value: HTI;
+  }
+
+  /** manual heating setpoint zone 3 */
+  @inherit(r_8, w_8)
+  @ext(0x22, 0)
+  model Z3ManualTemp {
+    @minValue(5)
+    @maxValue(30)
+    @step(0.5)
+    value: tempv;
   }
 
   /** manual cooling setpoint zone 3 */
   @inherit(r_8, w_8)
   @ext(0x23, 0)
   model Z3CoolingManualTemp {
-    /** manual cooling setpoint for zone 3 */
+    @minValue(15)
+    @maxValue(30)
+    @step(0.5)
     value: tempv;
   }
-  // ##### timers #####
-  // air
 
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0, 0, 1)
-  model r_9 {
-    @maxLength(1)
+  /** quick veto end date zone 3 */
+  @inherit(r_8)
+  @ext(0x24, 0)
+  model Z3QuickVetoEndDate {
+    value: date;
+  }
+
+  /** quick veto duration zone 3 */
+  @inherit(r_8, w_8)
+  @ext(0x26, 0)
+  model Z3QuickVetoDuration {
+    @minValue(0.5)
+    @maxValue(12)
+    @step(0.5)
+    @unit("h")
+    value: EXP;
+  }
+
+  /** room humidity zone 3 */
+  @inherit(r_8)
+  @ext(0x28, 0)
+  model Z3RoomHumidity {
+    value: percentv;
+  }
+
+  /** heating demand state zone 3 */
+  @inherit(r_8)
+  @ext(0x2c, 0)
+  model Z3HeatingState {
+    value: onoff;
+  }
+
+  // ##### Solar Circuit #####
+
+  @base(MF, 0x24, 0x2, 0, 0x4, 0)
+  model r_19 {
+    @maxLength(4)
     ign: IGN;
   }
 
   /** default *w */
   @write
-  @base(MF, 0x24, 0x4, 0, 0, 1)
-  model w_9 {}
-
-  /** timer air monday */
-  @inherit(r_9, w_9)
-  @ext(0)
-  model VentilationTimer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer air tuesday */
-  @inherit(r_9, w_9)
-  @ext(1)
-  model VentilationTimer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer air wednesday */
-  @inherit(r_9, w_9)
-  @ext(0x2)
-  model VentilationTimer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer air thursday */
-  @inherit(r_9, w_9)
-  @ext(0x3)
-  model VentilationTimer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer air friday */
-  @inherit(r_9, w_9)
-  @ext(0x4)
-  model VentilationTimer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer air saturday */
-  @inherit(r_9, w_9)
-  @ext(0x5)
-  model VentilationTimer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer air sunday */
-  @inherit(r_9, w_9)
-  @ext(0x6)
-  model VentilationTimer_Sunday {
-    value: slot1_3;
-  }
-  // noise reduction
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0, 0, 0x2)
-  model r_10 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 0, 0, 0x2)
-  model w_10 {}
-
-  /** timer noise reduction monday */
-  @inherit(r_10, w_10)
-  @ext(0)
-  model NoiseReductionTimer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer noise reduction tuesday */
-  @inherit(r_10, w_10)
-  @ext(1)
-  model NoiseReductionTimer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer noise reduction wednesday */
-  @inherit(r_10, w_10)
-  @ext(0x2)
-  model NoiseReductionTimer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer noise reduction thursday */
-  @inherit(r_10, w_10)
-  @ext(0x3)
-  model NoiseReductionTimer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer noise reduction friday */
-  @inherit(r_10, w_10)
-  @ext(0x4)
-  model NoiseReductionTimer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer noise reduction saturday */
-  @inherit(r_10, w_10)
-  @ext(0x5)
-  model NoiseReductionTimer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer noise reduction sunday */
-  @inherit(r_10, w_10)
-  @ext(0x6)
-  model NoiseReductionTimer_Sunday {
-    value: slot1_3;
-  }
-  // tariff
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0, 0, 0x3)
-  model r_11 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 0, 0, 0x3)
-  model w_11 {}
-
-  /** timer tariff monday */
-  @inherit(r_11, w_11)
-  @ext(0)
-  model TariffTimer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer tariff tuesday */
-  @inherit(r_11, w_11)
-  @ext(1)
-  model TariffTimer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer tariff wednesday */
-  @inherit(r_11, w_11)
-  @ext(0x2)
-  model TariffTimer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer tariff thursday */
-  @inherit(r_11, w_11)
-  @ext(0x3)
-  model TariffTimer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer tariff friday */
-  @inherit(r_11, w_11)
-  @ext(0x4)
-  model TariffTimer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer tariff saturday */
-  @inherit(r_11, w_11)
-  @ext(0x5)
-  model TariffTimer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer tariff sunday */
-  @inherit(r_11, w_11)
-  @ext(0x6)
-  model TariffTimer_Sunday {
-    value: slot1_3;
-  }
-  // timers hot water
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 1, 0, 1)
-  model r_12 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 1, 0, 1)
-  model w_12 {}
-
-  /** timer hwc monday */
-  @inherit(r_12, w_12)
-  @ext(0)
-  model HwcTimer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer hwc tuesday */
-  @inherit(r_12, w_12)
-  @ext(1)
-  model HwcTimer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer hwc wednesday */
-  @inherit(r_12, w_12)
-  @ext(0x2)
-  model HwcTimer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer hwc thursday */
-  @inherit(r_12, w_12)
-  @ext(0x3)
-  model HwcTimer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer hwc friday */
-  @inherit(r_12, w_12)
-  @ext(0x4)
-  model HwcTimer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer hwc saturday */
-  @inherit(r_12, w_12)
-  @ext(0x5)
-  model HwcTimer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer hwc sunday */
-  @inherit(r_12, w_12)
-  @ext(0x6)
-  model HwcTimer_Sunday {
-    value: slot1_3;
-  }
-  // Zeitprogramm circulation pump
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 1, 0, 0x2)
-  model r_13 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 1, 0, 0x2)
-  model w_13 {}
-
-  /** timer cc monday */
-  @inherit(r_13, w_13)
-  @ext(0)
-  model CcTimer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer cc tuesday */
-  @inherit(r_13, w_13)
-  @ext(1)
-  model CcTimer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer cc wednesday */
-  @inherit(r_13, w_13)
-  @ext(0x2)
-  model CcTimer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer cc thursday */
-  @inherit(r_13, w_13)
-  @ext(0x3)
-  model CcTimer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer cc friday */
-  @inherit(r_13, w_13)
-  @ext(0x4)
-  model CcTimer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer cc saturday */
-  @inherit(r_13, w_13)
-  @ext(0x5)
-  model CcTimer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer cc sunday */
-  @inherit(r_13, w_13)
-  @ext(0x6)
-  model CcTimer_Sunday {
-    value: slot1_3;
-  }
-  // timers zone 1
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0x3, 0, 0x2)
-  model r_14 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 0x3, 0, 0x2)
-  model w_14 {}
-
-  /** timer heating monday */
-  @inherit(r_14, w_14)
-  @ext(0)
-  model Z1Timer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer heating tuesday */
-  @inherit(r_14, w_14)
-  @ext(1)
-  model Z1Timer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer heating wednesday */
-  @inherit(r_14, w_14)
-  @ext(0x2)
-  model Z1Timer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer heating thursday */
-  @inherit(r_14, w_14)
-  @ext(0x3)
-  model Z1Timer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer heating friday */
-  @inherit(r_14, w_14)
-  @ext(0x4)
-  model Z1Timer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer heating saturday */
-  @inherit(r_14, w_14)
-  @ext(0x5)
-  model Z1Timer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer heating sunday */
-  @inherit(r_14, w_14)
-  @ext(0x6)
-  model Z1Timer_Sunday {
-    value: slot1_3;
-  }
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0x3, 0, 1)
-  model r_15 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 0x3, 0, 1)
-  model w_15 {}
-
-  /** timer cooling monday */
-  @inherit(r_15, w_15)
-  @ext(0)
-  model Z1CoolingTimer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer cooling tuesday */
-  @inherit(r_15, w_15)
-  @ext(1)
-  model Z1CoolingTimer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer cooling wednesday */
-  @inherit(r_15, w_15)
-  @ext(0x2)
-  model Z1CoolingTimer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer cooling thursday */
-  @inherit(r_15, w_15)
-  @ext(0x3)
-  model Z1CoolingTimer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer cooling friday */
-  @inherit(r_15, w_15)
-  @ext(0x4)
-  model Z1CoolingTimer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer cooling saturday */
-  @inherit(r_15, w_15)
-  @ext(0x5)
-  model Z1CoolingTimer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer cooling sunday */
-  @inherit(r_15, w_15)
-  @ext(0x6)
-  model Z1CoolingTimer_Sunday {
-    value: slot1_3;
-  }
-  // timers zone 2
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0x3, 1, 0x2)
-  model r_16 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 0x3, 1, 0x2)
-  model w_16 {}
-
-  /** timer heating monday */
-  @inherit(r_16, w_16)
-  @ext(0)
-  model Z2Timer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer heating tuesday */
-  @inherit(r_16, w_16)
-  @ext(1)
-  model Z2Timer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer heating wednesday */
-  @inherit(r_16, w_16)
-  @ext(0x2)
-  model Z2Timer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer heating thursday */
-  @inherit(r_16, w_16)
-  @ext(0x3)
-  model Z2Timer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer heating friday */
-  @inherit(r_16, w_16)
-  @ext(0x4)
-  model Z2Timer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer heating saturday */
-  @inherit(r_16, w_16)
-  @ext(0x5)
-  model Z2Timer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer heating sunday */
-  @inherit(r_16, w_16)
-  @ext(0x6)
-  model Z2Timer_Sunday {
-    value: slot1_3;
-  }
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0x3, 1, 1)
-  model r_17 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 0x3, 1, 1)
-  model w_17 {}
-
-  /** timer cooling monday */
-  @inherit(r_17, w_17)
-  @ext(0)
-  model Z2CoolingTimer_Monday {
-    value: slot1_3;
-  }
-
-  /** timer cooling tuesday */
-  @inherit(r_17, w_17)
-  @ext(1)
-  model Z2CoolingTimer_Tuesday {
-    value: slot1_3;
-  }
-
-  /** timer cooling wednesday */
-  @inherit(r_17, w_17)
-  @ext(0x2)
-  model Z2CoolingTimer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer cooling thursday */
-  @inherit(r_17, w_17)
-  @ext(0x3)
-  model Z2CoolingTimer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer cooling friday */
-  @inherit(r_17, w_17)
-  @ext(0x4)
-  model Z2CoolingTimer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer cooling saturday */
-  @inherit(r_17, w_17)
-  @ext(0x5)
-  model Z2CoolingTimer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer cooling sunday */
-  @inherit(r_17, w_17)
-  @ext(0x6)
-  model Z2CoolingTimer_Sunday {
-    value: slot1_3;
-  }
-  // timers zone 3
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0x3, 0x2, 0x2)
-  model r_18 {
-    @maxLength(1)
-    ign: IGN;
-  }
-
-  /** default *w */
-  @write
-  @base(MF, 0x24, 0x4, 0x3, 0x2, 0x2)
+  @base(MF, 0x24, 0x2, 1, 0x4, 0)
   model w_18 {}
 
-  /** timer heating monday */
-  @inherit(r_18, w_18)
-  @ext(0)
-  model Z3Timer_Monday {
-    value: slot1_3;
+  @condition(_ctls3.FM5Config.value, "<=2")
+  namespace SolarCircuit {
+    /** SolarPumpKick */
+    @inherit(r_19, w_18)
+    @ext(0x2, 0)
+    model SolarPumpKick {
+      value: onoff;
+    }
+
+    /** SolarCollectorTemp */
+    @inherit(r_19)
+    @ext(0x3, 0)
+    model SolarCollectorTemp {
+      value: tempv;
+    }
+
+    /** SolarCollectorTempMin */
+    @inherit(r_19, w_18)
+    @ext(0x4, 0)
+    model SolarCollectorTempMin {
+      value: tempv;
+    }
+
+    /** SolarCollectorTempMax */
+    @inherit(r_19, w_18)
+    @ext(0x5, 0)
+    model SolarCollectorTempMax {
+      value: tempv;
+    }
+
+    /** SolarYieldTemp */
+    @inherit(r_19)
+    @ext(0x7, 0)
+    model SolarYieldTemp {
+      value: tempv;
+    }
+
+    /** SolarPump */
+    @inherit(r_19)
+    @ext(0x8, 0)
+    model SolarPump {
+      value: onoff;
+    }
+
+    /** SolarPumpHours */
+    @inherit(r_19)
+    @ext(0xb, 0)
+    model SolarPumpHours {
+      value: hoursum;
+    }
   }
 
-  /** timer heating tuesday */
-  @inherit(r_18, w_18)
-  @ext(1)
-  model Z3Timer_Tuesday {
-    value: slot1_3;
-  }
+  // ##### Solar Cylinder 1 #####
 
-  /** timer heating wednesday */
-  @inherit(r_18, w_18)
-  @ext(0x2)
-  model Z3Timer_Wednesday {
-    value: slot1_3;
-  }
-
-  /** timer heating thursday */
-  @inherit(r_18, w_18)
-  @ext(0x3)
-  model Z3Timer_Thursday {
-    value: slot1_3;
-  }
-
-  /** timer heating friday */
-  @inherit(r_18, w_18)
-  @ext(0x4)
-  model Z3Timer_Friday {
-    value: slot1_3;
-  }
-
-  /** timer heating saturday */
-  @inherit(r_18, w_18)
-  @ext(0x5)
-  model Z3Timer_Saturday {
-    value: slot1_3;
-  }
-
-  /** timer heating sunday */
-  @inherit(r_18, w_18)
-  @ext(0x6)
-  model Z3Timer_Sunday {
-    value: slot1_3;
-  }
-
-  /** default *r */
-  @base(MF, 0x24, 0x3, 0x3, 0x2, 1)
-  model r_19 {
-    @maxLength(1)
+  @base(MF, 0x24, 0x2, 0, 0x5, 0)
+  model r_20 {
+    @maxLength(4)
     ign: IGN;
   }
 
   /** default *w */
   @write
-  @base(MF, 0x24, 0x4, 0x3, 0x2, 1)
+  @base(MF, 0x24, 0x2, 1, 0x5, 0)
   model w_19 {}
 
-  /** timer cooling monday */
-  @inherit(r_19, w_19)
+  @condition(_ctls3.FM5Config.value, "<=2")
+  namespace SolarCylinder1 {
+    /** maximum cylinder charging temperature (BottomTemp sensor) */
+    @inherit(r_20, w_19)
+    @ext(0x1, 0)
+    model SolarCylinder1TempMax {
+      value: tempv;
+    }
+
+    /** charge if the temperature difference between the cylinder temperature sensor at the bottom and the collector temperature sensor is greater */
+    @inherit(r_20, w_19)
+    @ext(0x2, 0)
+    model SolarCylinder1SwitchOnDifferential {
+      value: calibrationv;
+    }
+
+    /** turn charge off if temperature difference between the bottom cylinder temperature sensor and the collector temperature sensor is smaller */
+    @inherit(r_20, w_19)
+    @ext(0x3, 0)
+    model SolarCylinder1SwitchOffDifferential {
+      value: calibrationv;
+    }
+  }
+
+  // ##### Timers #####
+
+  /** default *r */
+  model r_9 {}
+
+  // Hot water timers
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 0, 0x2)
+  model r_10 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 0, 0x2)
+  model w_9 {}
+
+  @condition(_ctls3.HwcEnabled.value, "1")
+  namespace HotWaterCircuitTimer {
+    // /** hwc timer Configuration */
+    // @inherit(r_9)
+    // @ext(MF, 0x55, 0xa3, 0, 0x2)
+    // model HwcTimer_Config {
+    //   /** Configuration */
+    //   @maxLength(9)
+    //   value: HEX;
+    // }
+
+    /** hwc timer amount */
+    @inherit(r_9)
+    @ext(MF, 0x55, 0xa4, 0, 0x2)
+    model HwcTimer_Timeslots {
+      /** Amount of configured slots per weekday */
+      value: slotCountWeek;
+    }
+
+    /** hwc timer monday 1 */
+    @inherit(r_10)
+    @ext(0, 0)
+    model HwcTimer_Monday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer monday */
+    @inherit(r_10, w_9)
+    @ext(0)
+    model HwcTimer_Monday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer tuesday 1 */
+    @inherit(r_10)
+    @ext(1, 0)
+    model HwcTimer_Tuesday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer tuesday */
+    @inherit(r_10, w_9)
+    @ext(1)
+    model HwcTimer_Tuesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer wednesday 1 */
+    @inherit(r_10)
+    @ext(2, 0)
+    model HwcTimer_Wednesday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer wednesday */
+    @inherit(r_10, w_9)
+    @ext(2)
+    model HwcTimer_Wednesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer thursday 1 */
+    @inherit(r_10)
+    @ext(3, 0)
+    model HwcTimer_Thursday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer thursday */
+    @inherit(r_10, w_9)
+    @ext(3)
+    model HwcTimer_Thursday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer friday 1 */
+    @inherit(r_10)
+    @ext(4, 0)
+    model HwcTimer_Friday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer friday */
+    @inherit(r_10, w_9)
+    @ext(4)
+    model HwcTimer_Friday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer saturday 1 */
+    @inherit(r_10)
+    @ext(5, 0)
+    model HwcTimer_Saturday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer saturday */
+    @inherit(r_10, w_9)
+    @ext(5)
+    model HwcTimer_Saturday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer sunday 1 */
+    @inherit(r_10)
+    @ext(6, 0)
+    model HwcTimer_Sunday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** hwc timer sunday */
+    @inherit(r_10, w_9)
+    @ext(6)
+    model HwcTimer_Sunday {
+      value: wTimeSlotWithoutTemp;
+    }
+  }
+
+  // Circulation pump timers
+
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 0, 0x3)
+  model r_11 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 0, 0x3)
+  model w_10 {}
+
+  @condition(_ctls3.HwcEnabled.value, "1")
+  namespace CirculationCircuitTimer {
+    // /** cc timer Configuration
+    // @inherit(r_9)
+    // @ext(MF, 0x55, 0xa3, 0, 0x3)
+    // model CcTimer_Config {
+    //   /** Configuration */
+    //   @maxLength(9)
+    //   value: HEX;
+    // }
+
+    /** cc timer amount */
+    @inherit(r_9)
+    @ext(MF, 0x55, 0xa4, 0, 0x3)
+    model CcTimer_Timeslots {
+      /** Amount of configured slots per weekday */
+      value: slotCountWeek;
+    }
+
+    /** cc timer monday 1 */
+    @inherit(r_11)
+    @ext(0, 0)
+    model CcTimer_Monday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** cc timer monday */
+    @inherit(r_11, w_10)
+    @ext(0)
+    model CcTimer_Monday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** cc timer tuesday 1 */
+    @inherit(r_11)
+    @ext(1, 0)
+    model CcTimer_Tuesday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** cc timer tuesday */
+    @inherit(r_11, w_10)
+    @ext(1)
+    model CcTimer_Tuesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** cc timer wednesday 1 */
+    @inherit(r_11)
+    @ext(0x2, 0)
+    model CcTimer_Wednesday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** cc timer wednesday */
+    @inherit(r_11, w_10)
+    @ext(0x2)
+    model CcTimer_Wednesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** cc timer thursday 1 */
+    @inherit(r_11)
+    @ext(0x3, 0)
+    model CcTimer_Thursday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** cc timer thursday */
+    @inherit(r_11, w_10)
+    @ext(0x3)
+    model CcTimer_Thursday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** cc timer friday 1 */
+    @inherit(r_11)
+    @ext(0x4, 0)
+    model CcTimer_Friday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** cc timer friday */
+    @inherit(r_11, w_10)
+    @ext(0x4)
+    model CcTimer_Friday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** cc timer saturday 1 */
+    @inherit(r_11)
+    @ext(0x5, 0)
+    model CcTimer_Saturday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** cc timer saturday */
+    @inherit(r_11, w_10)
+    @ext(0x5)
+    model CcTimer_Saturday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** cc timer sunday 1 */
+    @inherit(r_11)
+    @ext(0x6, 0)
+    model CcTimer_Sunday0 {
+      value: rTimeSlotWithoutTemp;
+    }
+
+    /** cc timer sunday */
+    @inherit(r_11, w_10)
+    @ext(0x6)
+    model CcTimer_Sunday {
+      value: wTimeSlotWithoutTemp;
+    }
+  }
+
+  // Silent mode timers
+
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 0, 0x4)
+  model r_12 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 0, 0x4)
+  model w_11 {}
+
+  // /** silent timer Configuration */
+  // @inherit(r_9)
+  // @ext(MF, 0x55, 0xa3, 0, 0x4)
+  // model SilentTimer_Config {
+  //   /** Configuration */
+  //   @maxLength(9)
+  //   value: HEX;
+  // }
+
+  /** silent timer amount */
+  @inherit(r_9)
+  @ext(MF, 0x55, 0xa4, 0, 0x4)
+  model SilentTimer_Timeslots {
+    /** Amount of configured slots per weekday */
+    value: slotCountWeek;
+  }
+
+  /** silent timer monday 1 */
+  @inherit(r_12)
+  @ext(0, 0)
+  model SilentTimer_Monday0 {
+    value: rTimeSlotWithoutTemp;
+  }
+
+  /** silent timer monday */
+  @inherit(r_12, w_11)
   @ext(0)
-  model Z3CoolingTimer_Monday {
-    value: slot1_3;
+  model SilentTimer_Monday {
+    value: wTimeSlotWithoutTemp;
   }
 
-  /** timer cooling tuesday */
-  @inherit(r_19, w_19)
+  /** silent timer tuesday 1 */
+  @inherit(r_12)
+  @ext(1, 0)
+  model SilentTimer_Tuesday0 {
+    value: rTimeSlotWithoutTemp;
+  }
+
+  /** silent timer tuesday */
+  @inherit(r_12, w_11)
   @ext(1)
-  model Z3CoolingTimer_Tuesday {
-    value: slot1_3;
+  model SilentTimer_Tuesday {
+    value: wTimeSlotWithoutTemp;
   }
 
-  /** timer cooling wednesday */
-  @inherit(r_19, w_19)
+  /** silent timer wednesday 1 */
+  @inherit(r_12)
+  @ext(0x2, 0)
+  model SilentTimer_Wednesday0 {
+    value: rTimeSlotWithoutTemp;
+  }
+
+  /** silent timer wednesday */
+  @inherit(r_12, w_11)
   @ext(0x2)
-  model Z3CoolingTimer_Wednesday {
-    value: slot1_3;
+  model SilentTimer_Wednesday {
+    value: wTimeSlotWithoutTemp;
   }
 
-  /** timer cooling thursday */
-  @inherit(r_19, w_19)
+  /** silent timer thursday 1 */
+  @inherit(r_12)
+  @ext(0x3, 0)
+  model SilentTimer_Thursday0 {
+    value: rTimeSlotWithoutTemp;
+  }
+
+  /** silent timer thursday */
+  @inherit(r_12, w_11)
   @ext(0x3)
-  model Z3CoolingTimer_Thursday {
-    value: slot1_3;
+  model SilentTimer_Thursday {
+    value: wTimeSlotWithoutTemp;
   }
 
-  /** timer cooling friday */
-  @inherit(r_19, w_19)
+  /** silent timer friday 1 */
+  @inherit(r_12)
+  @ext(0x4, 0)
+  model SilentTimer_Friday0 {
+    value: rTimeSlotWithoutTemp;
+  }
+
+  /** silent timer friday */
+  @inherit(r_12, w_11)
   @ext(0x4)
-  model Z3CoolingTimer_Friday {
-    value: slot1_3;
+  model SilentTimer_Friday {
+    value: wTimeSlotWithoutTemp;
   }
 
-  /** timer cooling saturday */
-  @inherit(r_19, w_19)
+  /** silent timer saturday 1 */
+  @inherit(r_12)
+  @ext(0x5, 0)
+  model SilentTimer_Saturday0 {
+    value: rTimeSlotWithoutTemp;
+  }
+
+  /** silent timer saturday */
+  @inherit(r_12, w_11)
   @ext(0x5)
-  model Z3CoolingTimer_Saturday {
-    value: slot1_3;
+  model SilentTimer_Saturday {
+    value: wTimeSlotWithoutTemp;
   }
 
-  /** timer cooling sunday */
-  @inherit(r_19, w_19)
-  @ext(0x6)
-  model Z3CoolingTimer_Sunday {
-    value: slot1_3;
+  /** silent timer sunday 1 */
+  @inherit(r_12)
+  @ext(0x6, 0)
+  model SilentTimer_Sunday0 {
+    value: rTimeSlotWithoutTemp;
   }
+
+  /** silent timer sunday */
+  @inherit(r_12, w_11)
+  @ext(0x6)
+  model SilentTimer_Sunday {
+    value: wTimeSlotWithoutTemp;
+  }
+
+  // Heating timers zone 1
+
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 0, 0)
+  model r_13 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 0, 0)
+  model w_12 {}
+
+  namespace Zone1HeatingTimer {
+    // /** timer Configuration */
+    // @inherit(r_9)
+    // @ext(MF, 0x55, 0xa3, 0, 0)
+    // model Z1Timer_Config {
+    //   /** Configuration */
+    //   @maxLength(9)
+    //   value: HEX;
+    // }
+
+    /** timer amount */
+    @inherit(r_9)
+    @ext(MF, 0x55, 0xa4, 0, 0)
+    model Z1Timer_Timeslots {
+      /** Amount of configured slots per weekday */
+      value: slotCountWeek;
+    }
+
+    /** timer heating monday 1 */
+    @inherit(r_13)
+    @ext(0, 0)
+    model Z1Timer_Monday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating monday */
+    @inherit(r_13, w_12)
+    @ext(0)
+    model Z1Timer_Monday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating tuesday 1 */
+    @inherit(r_13)
+    @ext(1, 0)
+    model Z1Timer_Tuesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating tuesday */
+    @inherit(r_13, w_12)
+    @ext(1)
+    model Z1Timer_Tuesday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating wednesday 1 */
+    @inherit(r_13)
+    @ext(0x2, 0)
+    model Z1Timer_Wednesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating wednesday */
+    @inherit(r_13, w_12)
+    @ext(0x2)
+    model Z1Timer_Wednesday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating thursday 1 */
+    @inherit(r_13)
+    @ext(0x3, 0)
+    model Z1Timer_Thursday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating thursday */
+    @inherit(r_13, w_12)
+    @ext(0x3)
+    model Z1Timer_Thursday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating friday 1 */
+    @inherit(r_13)
+    @ext(0x4, 0)
+    model Z1Timer_Friday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating friday */
+    @inherit(r_13, w_12)
+    @ext(0x4)
+    model Z1Timer_Friday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating saturday 1 */
+    @inherit(r_13)
+    @ext(0x5, 0)
+    model Z1Timer_Saturday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating saturday */
+    @inherit(r_13, w_12)
+    @ext(0x5)
+    model Z1Timer_Saturday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating sunday 1 */
+    @inherit(r_13)
+    @ext(0x6, 0)
+    model Z1Timer_Sunday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating sunday */
+    @inherit(r_13, w_12)
+    @ext(0x6)
+    model Z1Timer_Sunday {
+      value: wTimeSlotWithTemp;
+    }
+  }
+
+  // Cooling timers zone 1
+
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 0, 1)
+  model r_14 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 0, 1)
+  model w_13 {}
+
+  // /** timer Configuration */
+  // @inherit(r_9)
+  // @ext(MF, 0x55, 0xa3, 0, 1)
+  // model Z1CoolingTimer_Config {
+  //   /** Configuration */
+  //   @maxLength(9)
+  //   value: HEX;
+  // }
+
+  namespace Zone1CoolingTimer {
+    /** timer amount */
+    @inherit(r_9)
+    @ext(MF, 0x55, 0xa4, 0, 1)
+    model Z1CoolingTimer_Timeslots {
+      /** Amount of configured slots per weekday */
+      value: slotCountWeek;
+    }
+
+    /** timer cooling monday 1 */
+    @inherit(r_14)
+    @ext(0, 0)
+    model Z1CoolingTimer_Monday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling monday */
+    @inherit(r_14, w_13)
+    @ext(0)
+    model Z1CoolingTimer_Monday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling tuesday 1 */
+    @inherit(r_14)
+    @ext(1, 0)
+    model Z1CoolingTimer_Tuesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling tuesday */
+    @inherit(r_14, w_13)
+    @ext(1)
+    model Z1CoolingTimer_Tuesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling wednesday 1 */
+    @inherit(r_14)
+    @ext(0x2, 0)
+    model Z1CoolingTimer_Wednesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling wednesday */
+    @inherit(r_14, w_13)
+    @ext(0x2)
+    model Z1CoolingTimer_Wednesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling thursday 1 */
+    @inherit(r_14)
+    @ext(0x3, 0)
+    model Z1CoolingTimer_Thursday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling thursday */
+    @inherit(r_14, w_13)
+    @ext(0x3)
+    model Z1CoolingTimer_Thursday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling friday 1 */
+    @inherit(r_14)
+    @ext(0x4, 0)
+    model Z1CoolingTimer_Friday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling friday */
+    @inherit(r_14, w_13)
+    @ext(0x4)
+    model Z1CoolingTimer_Friday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling saturday 1 */
+    @inherit(r_14)
+    @ext(0x5, 0)
+    model Z1CoolingTimer_Saturday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling saturday */
+    @inherit(r_14, w_13)
+    @ext(0x5)
+    model Z1CoolingTimer_Saturday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling sunday 1 */
+    @inherit(r_14)
+    @ext(0x6, 0)
+    model Z1CoolingTimer_Sunday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling sunday */
+    @inherit(r_14, w_13)
+    @ext(0x6)
+    model Z1CoolingTimer_Sunday {
+      value: wTimeSlotWithoutTemp;
+    }
+  }
+
+  // Heating timers zone 2
+
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 1, 0)
+  model r_15 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 1, 0)
+  model w_14 {}
+
+  // /** timer Configuration */
+  // @inherit(r_9)
+  // @ext(MF, 0x55, 0xa3, 1, 0)
+  // model Z2Timer_Config {
+  //   /** Configuration */
+  //   @maxLength(9)
+  //   value: HEX;
+  // }
+
+  namespace Zone2HeatingTimer {
+    /** timer amount */
+    @inherit(r_9)
+    @ext(MF, 0x55, 0xa4, 1, 0)
+    model Z2Timer_Timeslots {
+      /** Amount of configured slots per weekday */
+      value: slotCountWeek;
+    }
+
+    /** timer heating monday 1 */
+    @inherit(r_15)
+    @ext(0, 0)
+    model Z2Timer_Monday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating monday */
+    @inherit(r_15, w_14)
+    @ext(0)
+    model Z2Timer_Monday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating tuesday 1 */
+    @inherit(r_15)
+    @ext(1, 0)
+    model Z2Timer_Tuesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating tuesday */
+    @inherit(r_15, w_14)
+    @ext(1)
+    model Z2Timer_Tuesday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating wednesday 1 */
+    @inherit(r_15)
+    @ext(0x2, 0)
+    model Z2Timer_Wednesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating wednesday */
+    @inherit(r_15, w_14)
+    @ext(0x2)
+    model Z2Timer_Wednesday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating thursday 1 */
+    @inherit(r_15)
+    @ext(0x3, 0)
+    model Z2Timer_Thursday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating thursday */
+    @inherit(r_15, w_14)
+    @ext(0x3)
+    model Z2Timer_Thursday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating friday 1 */
+    @inherit(r_15)
+    @ext(0x4, 0)
+    model Z2Timer_Friday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating friday */
+    @inherit(r_15, w_14)
+    @ext(0x4)
+    model Z2Timer_Friday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating saturday 1 */
+    @inherit(r_15)
+    @ext(0x5, 0)
+    model Z2Timer_Saturday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating saturday */
+    @inherit(r_15, w_14)
+    @ext(0x5)
+    model Z2Timer_Saturday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating sunday 1 */
+    @inherit(r_15)
+    @ext(0x6, 0)
+    model Z2Timer_Sunday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating sunday */
+    @inherit(r_15, w_14)
+    @ext(0x6)
+    model Z2Timer_Sunday {
+      value: wTimeSlotWithTemp;
+    }
+  }
+
+  // Cooling timers zone 2
+
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 1, 1)
+  model r_16 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 1, 1)
+  model w_15 {}
+
+  // /** timer Configuration */
+  // @inherit(r_9)
+  // @ext(MF, 0x55, 0xa3, 1, 1)
+  // model Z2CoolingTimer_Config {
+  //   /** Configuration */
+  //   @maxLength(9)
+  //   value: HEX;
+  // }
+
+  namespace Zone2CoolingTimer {
+    /** timer amount */
+    @inherit(r_9)
+    @ext(MF, 0x55, 0xa4, 1, 1)
+    model Z2CoolingTimer_Timeslots {
+      /** Amount of configured slots per weekday */
+      value: slotCountWeek;
+    }
+
+    /** timer cooling monday 1 */
+    @inherit(r_16)
+    @ext(0, 0)
+    model Z2CoolingTimer_Monday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling monday */
+    @inherit(r_16, w_15)
+    @ext(0)
+    model Z2CoolingTimer_Monday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling tuesday 1 */
+    @inherit(r_16)
+    @ext(1, 0)
+    model Z2CoolingTimer_Tuesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling tuesday */
+    @inherit(r_16, w_15)
+    @ext(1)
+    model Z2CoolingTimer_Tuesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling wednesday 1 */
+    @inherit(r_16)
+    @ext(0x2, 0)
+    model Z2CoolingTimer_Wednesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling wednesday */
+    @inherit(r_16, w_15)
+    @ext(0x2)
+    model Z2CoolingTimer_Wednesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling thursday 1 */
+    @inherit(r_16)
+    @ext(0x3, 0)
+    model Z2CoolingTimer_Thursday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling thursday */
+    @inherit(r_16, w_15)
+    @ext(0x3)
+    model Z2CoolingTimer_Thursday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling friday 1 */
+    @inherit(r_16)
+    @ext(0x4, 0)
+    model Z2CoolingTimer_Friday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling friday */
+    @inherit(r_16, w_15)
+    @ext(0x4)
+    model Z2CoolingTimer_Friday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling saturday 1 */
+    @inherit(r_16)
+    @ext(0x5, 0)
+    model Z2CoolingTimer_Saturday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling saturday */
+    @inherit(r_16, w_15)
+    @ext(0x5)
+    model Z2CoolingTimer_Saturday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling sunday 1 */
+    @inherit(r_16)
+    @ext(0x6, 0)
+    model Z2CoolingTimer_Sunday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling sunday */
+    @inherit(r_16, w_15)
+    @ext(0x6)
+    model Z2CoolingTimer_Sunday {
+      value: wTimeSlotWithoutTemp;
+    }
+  }
+
+  // Heating timers zone 3
+
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 2, 0)
+  model r_17 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 2, 0)
+  model w_16 {}
+
+  // /** timer Configuration */
+  // @inherit(r_9)
+  // @ext(MF, 0x55, 0xa3, 2, 0)
+  // model Z3Timer_Config {
+  //   /** Configuration */
+  //   @maxLength(9)
+  //   value: HEX;
+  // }
+
+  namespace Zone3HeatingTimer {
+    /** timer amount */
+    @inherit(r_9)
+    @ext(MF, 0x55, 0xa4, 2, 0)
+    model Z3Timer_Timeslots {
+      /** Amount of configured slots per weekday */
+      value: slotCountWeek;
+    }
+
+    /** timer heating monday 1 */
+    @inherit(r_17)
+    @ext(0, 0)
+    model Z3Timer_Monday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating monday */
+    @inherit(r_17, w_16)
+    @ext(0)
+    model Z3Timer_Monday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating tuesday 1 */
+    @inherit(r_17)
+    @ext(1, 0)
+    model Z3Timer_Tuesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating tuesday */
+    @inherit(r_17, w_16)
+    @ext(1)
+    model Z3Timer_Tuesday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating wednesday 1 */
+    @inherit(r_17)
+    @ext(0x2, 0)
+    model Z3Timer_Wednesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating wednesday */
+    @inherit(r_17, w_16)
+    @ext(0x2)
+    model Z3Timer_Wednesday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating thursday 1 */
+    @inherit(r_17)
+    @ext(0x3, 0)
+    model Z3Timer_Thursday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating thursday */
+    @inherit(r_17, w_16)
+    @ext(0x3)
+    model Z3Timer_Thursday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating friday 1 */
+    @inherit(r_17)
+    @ext(0x4, 0)
+    model Z3Timer_Friday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating friday */
+    @inherit(r_17, w_16)
+    @ext(0x4)
+    model Z3Timer_Friday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating saturday 1 */
+    @inherit(r_17)
+    @ext(0x5, 0)
+    model Z3Timer_Saturday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating saturday */
+    @inherit(r_17, w_16)
+    @ext(0x5)
+    model Z3Timer_Saturday {
+      value: wTimeSlotWithTemp;
+    }
+
+    /** timer heating sunday 1 */
+    @inherit(r_17)
+    @ext(0x6, 0)
+    model Z3Timer_Sunday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer heating sunday */
+    @inherit(r_17, w_16)
+    @ext(0x6)
+    model Z3Timer_Sunday {
+      value: wTimeSlotWithTemp;
+    }
+  }
+
+  // Cooling timers zone 3
+
+  /** default *r */
+  @base(MF, 0x55, 0xa5, 2, 1)
+  model r_18 {}
+
+  /** default *w */
+  @write
+  @base(MF, 0x55, 0xa6, 2, 1)
+  model w_17 {}
+
+  // /** timer Configuration */
+  // @inherit(r_9)
+  // @ext(MF, 0x55, 0xa3, 2, 1)
+  // model Z3CoolingTimer_Config {
+  //   /** Configuration */
+  //   @maxLength(9)
+  //   value: HEX;
+  // }
+
+  namespace Zone3CoolingTimer {
+    /** timer amount */
+    @inherit(r_9)
+    @ext(MF, 0x55, 0xa4, 2, 1)
+    model Z3CoolingTimer_Timeslots {
+      /** Amount of configured slots per weekday */
+      value: slotCountWeek;
+    }
+
+    /** timer cooling monday 1 */
+    @inherit(r_18)
+    @ext(0, 0)
+    model Z3CoolingTimer_Monday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling monday */
+    @inherit(r_18, w_17)
+    @ext(0)
+    model Z3CoolingTimer_Monday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling tuesday 1 */
+    @inherit(r_18)
+    @ext(1, 0)
+    model Z3CoolingTimer_Tuesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling tuesday */
+    @inherit(r_18, w_17)
+    @ext(1)
+    model Z3CoolingTimer_Tuesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling wednesday 1 */
+    @inherit(r_18)
+    @ext(0x2, 0)
+    model Z3CoolingTimer_Wednesday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling wednesday */
+    @inherit(r_18, w_17)
+    @ext(0x2)
+    model Z3CoolingTimer_Wednesday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling thursday 1 */
+    @inherit(r_18)
+    @ext(0x3, 0)
+    model Z3CoolingTimer_Thursday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling thursday */
+    @inherit(r_18, w_17)
+    @ext(0x3)
+    model Z3CoolingTimer_Thursday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling friday 1 */
+    @inherit(r_18)
+    @ext(0x4, 0)
+    model Z3CoolingTimer_Friday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling friday */
+    @inherit(r_18, w_17)
+    @ext(0x4)
+    model Z3CoolingTimer_Friday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling saturday 1 */
+    @inherit(r_18)
+    @ext(0x5, 0)
+    model Z3CoolingTimer_Saturday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling saturday */
+    @inherit(r_18, w_17)
+    @ext(0x5)
+    model Z3CoolingTimer_Saturday {
+      value: wTimeSlotWithoutTemp;
+    }
+
+    /** timer cooling sunday 1 */
+    @inherit(r_18)
+    @ext(0x6, 0)
+    model Z3CoolingTimer_Sunday0 {
+      value: rTimeSlotWithTemp;
+    }
+
+    /** timer cooling sunday */
+    @inherit(r_18, w_17)
+    @ext(0x6)
+    model Z3CoolingTimer_Sunday {
+      value: wTimeSlotWithoutTemp;
+    }
+  }
+
+  // ##### Room Sensors #####
+
+  // 720 regulator
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 9, 1)
+  model r_21 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by regulator */
+  @inherit(r_21)
+  @ext(0x7, 0)
+  model RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by regulator */
+  @inherit(r_21)
+  @ext(0xf, 0)
+  model RoomTemp {
+    value: tempv;
+  }
+
+  // VR92 address 1
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 0xa, 1)
+  model r_22 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by VR92 address 1 */
+  @inherit(r_22)
+  @ext(0x7, 0)
+  model VR92Addr1RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by VR92 address 1 */
+  @inherit(r_22)
+  @ext(0xf, 0)
+  model VR92Addr1RoomTemp {
+    value: tempv;
+  }
+
+  // VR92 address 2
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 0xa, 2)
+  model r_23 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by VR92 address 2 */
+  @inherit(r_23)
+  @ext(0x7, 0)
+  model VR92Addr2RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by VR92 address 2 */
+  @inherit(r_23)
+  @ext(0xf, 0)
+  model VR92Addr2RoomTemp {
+    value: tempv;
+  }
+
+  // VR92 address 3
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 0xa, 3)
+  model r_24 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by VR92 address 3 */
+  @inherit(r_24)
+  @ext(0x7, 0)
+  model VR92Addr3RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by VR92 address 3 */
+  @inherit(r_24)
+  @ext(0xf, 0)
+  model VR92Addr3RoomTemp {
+    value: tempv;
+  }
+
+  // VR92 address 4
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 0xa, 4)
+  model r_25 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by VR92 address 4 */
+  @inherit(r_25)
+  @ext(0x7, 0)
+  model VR92Addr4RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by VR92 address 4 */
+  @inherit(r_25)
+  @ext(0xf, 0)
+  model VR92Addr4RoomTemp {
+    value: tempv;
+  }
+
+  // VR92 address 5
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 0xa, 5)
+  model r_26 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by VR92 address 5 */
+  @inherit(r_26)
+  @ext(0x7, 0)
+  model VR92Addr5RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by VR92 address 5 */
+  @inherit(r_26)
+  @ext(0xf, 0)
+  model VR92Addr5RoomTemp {
+    value: tempv;
+  }
+
+  // VR92 address 6
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 0xa, 6)
+  model r_27 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by VR92 address 6 */
+  @inherit(r_27)
+  @ext(0x7, 0)
+  model VR92Addr6RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by VR92 address 6 */
+  @inherit(r_27)
+  @ext(0xf, 0)
+  model VR92Addr6RoomTemp {
+    value: tempv;
+  }
+
+  // VR92 address 7
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 0xa, 7)
+  model r_28 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by VR92 address 7 */
+  @inherit(r_28)
+  @ext(0x7, 0)
+  model VR92Addr7RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by VR92 address 7 */
+  @inherit(r_28)
+  @ext(0xf, 0)
+  model VR92Addr7RoomTemp {
+    value: tempv;
+  }
+
+  // VR92 address 8
+
+  /** default *r */
+  @base(MF, 0x24, 0x6, 0, 0xa, 8)
+  model r_29 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** room humidity shown by VR92 address 8 */
+  @inherit(r_29)
+  @ext(0x7, 0)
+  model VR92Addr8RoomHumidity {
+    value: percentv;
+  }
+
+  /** room temperature shown by VR92 address 8 */
+  @inherit(r_29)
+  @ext(0xf, 0)
+  model VR92Addr8RoomTemp {
+    value: tempv;
+  }
+
+  enum Values_720ErrorStatus {
+    None: 0,
+    Ongoing: 1,
+    Resolved: 2,
+  }
+
   // includes
 
   /** included parts */
   union _includes {
-    Errors_inc,
+    B516_inc,
   }
 }
