@@ -29,6 +29,7 @@ import "./vaillant/15.700.tsp";
 import "./vaillant/15.720.tsp";
 import "./vaillant/15.e7c.tsp";
 import "./vaillant/15.e7f.tsp";
+import "./vaillant/15.emm.tsp";
 import "./vaillant/15.f37.tsp";
 import "./vaillant/15.f43.tsp";
 import "./vaillant/15.f47.tsp";
