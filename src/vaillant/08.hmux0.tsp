@@ -918,6 +918,7 @@ namespace Hmux0 {
     fan1_airinlet_too_high: 255,
     fan1_airinlet_too_low: 256,
     fan2_blocked: 260,
+    building_circuit_head_limit_active: 272,
     building_circuit_flow_too_low: 275,
     building_circuit_pump_fault: 277,
     frequency_converter_fault_compressor: 280,
@@ -987,6 +988,50 @@ namespace Hmux0 {
 
     /** feature support status */
     status: UIN;
+  }
+
+  /** default *uw for external load power limitation (b531, §14a EnWG) */
+  @passive
+  @write
+  @base(MF, 0x31)
+  model uw_31 {}
+
+  /** default *u for external load power limitation (b531) */
+  @passive
+  @base(MF, 0x31)
+  model u_31 {}
+
+  /** default *r for external load power limitation (b531) */
+  @base(MF, 0x31)
+  model r_31 {}
+
+  /** external load power limitation (§14a EnWG; 655350 = inactive) */
+  @inherit(uw_31)
+  @ext(0x01)
+  model LpcPowerLimit {
+    /** power limit */
+    @factor(10)
+    @unit("W")
+    value: UIN;
+
+    @in
+    @maxLength(1)
+    ign: IGN;
+  }
+
+  /** external load power limitation nominal power range */
+  @inherit(r_31, u_31)
+  @ext(0x02)
+  model LpcNominalPowerRange {
+    /** minimum nominal power */
+    @factor(10)
+    @unit("W")
+    min_power: UIN;
+
+    /** maximum nominal power */
+    @factor(10)
+    @unit("W")
+    max_power: UIN;
   }
 
   /** default *u for extended b51a 05ff diagnostic/config registers */

@@ -109,6 +109,46 @@ namespace Bass3 {
   @base(MF, 0x24, 0x02, 0x01, 0x03, 0x00)
   model w_c3 {}
 
+  /** default *u for circuit 4 (solar circuit) */
+  @passive
+  @base(MF, 0x24, 0x02, 0x00, 0x04, 0x00)
+  model u_c4 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** default *r for circuit 4 (solar circuit) */
+  @base(MF, 0x24, 0x02, 0x00, 0x04, 0x00)
+  model r_c4 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** default *w for circuit 4 (solar circuit) */
+  @write
+  @base(MF, 0x24, 0x02, 0x01, 0x04, 0x00)
+  model w_c4 {}
+
+  /** default *u for circuit 5 (solar cylinder 1) */
+  @passive
+  @base(MF, 0x24, 0x02, 0x00, 0x05, 0x00)
+  model u_c5 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** default *r for circuit 5 (solar cylinder 1) */
+  @base(MF, 0x24, 0x02, 0x00, 0x05, 0x00)
+  model r_c5 {
+    @maxLength(4)
+    ign: IGN;
+  }
+
+  /** default *w for circuit 5 (solar cylinder 1) */
+  @write
+  @base(MF, 0x24, 0x02, 0x01, 0x05, 0x00)
+  model w_c5 {}
+
   /** default *u for solar energy counter (b516 1000ffff) */
   @passive
   @base(MF, 0x16, 0x10, 0x00, 0xff, 0xff)
@@ -215,14 +255,11 @@ namespace Bass3 {
   @base(MF, 0x03)
   model wi_err {}
 
-  /** default *u for app */
+  /** default *uw for external load power limitation signal from gateway (b531, §14a EnWG) */
   @passive
+  @write
   @base(MF, 0x31)
-  model u_app {}
-
-  /** default *r for app */
-  @base(MF, 0x31)
-  model r_app {}
+  model uw_lpc {}
 
   // Weekly timer base templates per circuit (b5 55 a5/a6 00 <circuit> <day> <slot>)
   // Circuit 00 (Heating Zone 1)
@@ -287,10 +324,12 @@ namespace Bass3 {
   model r_t3 {
     @maxLength(1)
     ign: IGN;
+
     from_hour: UCH;
     from_min: UCH;
     to_hour: UCH;
     to_min: UCH;
+
     @maxLength(2)
     ign_end: IGN;
   }
@@ -299,10 +338,12 @@ namespace Bass3 {
   model u_t3 {
     @maxLength(1)
     ign: IGN;
+
     from_hour: UCH;
     from_min: UCH;
     to_hour: UCH;
     to_min: UCH;
+
     @maxLength(2)
     ign_end: IGN;
   }
@@ -314,6 +355,7 @@ namespace Bass3 {
     from_min: UCH;
     to_hour: UCH;
     to_min: UCH;
+
     @maxLength(2)
     @constValue("ffff")
     ign_end: HEX;
@@ -324,10 +366,12 @@ namespace Bass3 {
   model r_t4 {
     @maxLength(1)
     ign: IGN;
+
     from_hour: UCH;
     from_min: UCH;
     to_hour: UCH;
     to_min: UCH;
+
     @maxLength(2)
     ign_end: IGN;
   }
@@ -336,10 +380,12 @@ namespace Bass3 {
   model u_t4 {
     @maxLength(1)
     ign: IGN;
+
     from_hour: UCH;
     from_min: UCH;
     to_hour: UCH;
     to_min: UCH;
+
     @maxLength(2)
     ign_end: IGN;
   }
@@ -351,6 +397,7 @@ namespace Bass3 {
     from_min: UCH;
     to_hour: UCH;
     to_min: UCH;
+
     @maxLength(2)
     @constValue("ffff")
     ign_end: HEX;
@@ -778,6 +825,108 @@ namespace Bass3 {
   model SolarStorageTempTop {
     /** solar temperature sensor, top */
     @unit("°C")
+    value: EXP;
+  }
+
+  // Solar thermal circuit & FM5 / VR 70/71 configuration (on-demand r;u / passive)
+  /** FM5 VR71 module configuration */
+  @inherit(r_c0, u_c0, w_c0)
+  @ext(0x2f, 0x00)
+  model FM5Config {
+    value: UIN;
+  }
+
+  /** preset flow rate solar circuit for solar yield calculation */
+  @inherit(r_c0, u_c0, w_c0)
+  @ext(0x19, 0x00)
+  model SolarFlowRate {
+    @unit("l/min")
+    value: EXP;
+  }
+
+  /** solar pump kick */
+  @inherit(r_c4, u_c4, w_c4)
+  @ext(0x02, 0x00)
+  model SolarPumpKick {
+    @values(Values_SolarPumpKick_value)
+    value: UCH;
+  }
+
+  /** solar collector temperature */
+  @inherit(r_c4, u_c4)
+  @ext(0x03, 0x00)
+  model SolarCollectorTemp {
+    /** temperature */
+    @unit("°C")
+    value: EXP;
+  }
+
+  /** solar collector minimum temperature */
+  @inherit(r_c4, u_c4, w_c4)
+  @ext(0x04, 0x00)
+  model SolarCollectorTempMin {
+    /** temperature */
+    @unit("°C")
+    value: EXP;
+  }
+
+  /** solar collector maximum temperature */
+  @inherit(r_c4, u_c4, w_c4)
+  @ext(0x05, 0x00)
+  model SolarCollectorTempMax {
+    /** temperature */
+    @unit("°C")
+    value: EXP;
+  }
+
+  /** solar yield temperature */
+  @inherit(r_c4, u_c4)
+  @ext(0x07, 0x00)
+  model SolarYieldTemp {
+    /** temperature */
+    @unit("°C")
+    value: EXP;
+  }
+
+  /** solar pump status */
+  @inherit(r_c4, u_c4)
+  @ext(0x08, 0x00)
+  model SolarPump {
+    @values(Values_SolarPump_value)
+    value: UCH;
+  }
+
+  /** solar pump operating hours */
+  @inherit(r_c4, u_c4)
+  @ext(0x0b, 0x00)
+  model SolarPumpHours {
+    /** hours */
+    @unit("h")
+    value: ULG;
+  }
+
+  /** solar cylinder 1 maximum charging temperature */
+  @inherit(r_c5, u_c5, w_c5)
+  @ext(0x01, 0x00)
+  model SolarCylinder1TempMax {
+    /** temperature */
+    @unit("°C")
+    value: EXP;
+  }
+
+  /** solar cylinder 1 switch-on temperature differential */
+  @inherit(r_c5, u_c5, w_c5)
+  @ext(0x02, 0x00)
+  model SolarCylinder1SwitchOnDifferential {
+    @unit("K")
+    value: EXP;
+  }
+
+  /** solar cylinder 1 switch-off temperature differential */
+  @inherit(r_c5, u_c5, w_c5)
+  @ext(0x03, 0x00)
+  model SolarCylinder1SwitchOffDifferential {
+    @unit("K")
     value: EXP;
   }
 
@@ -1576,22 +1725,21 @@ namespace Bass3 {
     cleared: UCH;
   }
 
-  /** app session status */
-  @inherit(r_app, u_app)
-  @ext(0x03, 0x01)
-  model AppSessionStatus {
-    /** app session status */
-    @values(Values_AppSessionStatus_status)
-    status: UCH;
+  /** external load power limitation signal from gateway (§14a EnWG) */
+  @inherit(uw_lpc)
+  @ext(0x03)
+  model GatewayLpcSignal {
+    @values(Values_GatewayLpcSignal_value)
+    value: UCH;
   }
 
   // ==============================================================================
   // 6. WEEKLY TIME SCHEDULE (b5 55: READ r;u / WRITE w)
   // ==============================================================================
-  // Read command structure (a5):  a5 00 [circuit] [day 00-06] [slot 00-02]
-  // Write command structure (a6): a6 00 [circuit] [day 00-06] [slot 00-02] [total_slots 01-03] [from_h] [from_m] [to_h] [to_m] [temp 2B UIN:10 or IGN:2]
-  // Circuits: 00=Heating Zone 1, 01=Cooling, 02=DHW, 03=Circulation, 04=Silent Mode
-  // Days: 00=Monday .. 06=Sunday | Slots: 00=Slot 1 .. 02=Slot 3
+  // Read command structure (a5):  a5 00 [circuit] [day 00-06] [slot 00-0b]
+  // Write command structure (a6): a6 00 [circuit] [day 00-06] [slot 00-0b] [total_slots] [from_h] [from_m] [to_h] [to_m] [temp 2B UIN:10 or IGN:2]
+  // Circuits: 00=Heating Zone 1 (12 slots), 01=Cooling (12 slots), 02=DHW (3 slots), 03=Circulation (3 slots), 04=Silent Mode (12 slots)
+  // Days: 00=Monday .. 06=Sunday | Slots: 00..0b (1..12) for Heating/Cooling/Silent; 00..02 (1..3) for DHW/Circulation (verified via b555 a3 config)
 
   // 6.1 Heating Zone 1 (Circuit 00)
   /** Timer Heating Monday */
@@ -1634,6 +1782,141 @@ namespace Bass3 {
     to_min: UCH;
 
     /** Heating schedule Monday Slot 3 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 4 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x03)
+  model Z1Timer_Monday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 5 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x04)
+  model Z1Timer_Monday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 6 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x05)
+  model Z1Timer_Monday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 7 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x06)
+  model Z1Timer_Monday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 8 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x07)
+  model Z1Timer_Monday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 9 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x08)
+  model Z1Timer_Monday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 10 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x09)
+  model Z1Timer_Monday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 11 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x0a)
+  model Z1Timer_Monday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 12 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x00, 0x0b)
+  model Z1Timer_Monday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Monday Slot 12 (HH;MM;HH;MM) */
     @unit("°C")
     @divisor(10)
     temp: UIN;
@@ -1684,6 +1967,141 @@ namespace Bass3 {
     temp: UIN;
   }
 
+  /** Timer Heating Tuesday Slot 4 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x03)
+  model Z1Timer_Tuesday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 5 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x04)
+  model Z1Timer_Tuesday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 6 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x05)
+  model Z1Timer_Tuesday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 7 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x06)
+  model Z1Timer_Tuesday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 8 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x07)
+  model Z1Timer_Tuesday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 9 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x08)
+  model Z1Timer_Tuesday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 10 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x09)
+  model Z1Timer_Tuesday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 11 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x0a)
+  model Z1Timer_Tuesday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 12 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x01, 0x0b)
+  model Z1Timer_Tuesday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Tuesday Slot 12 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
   /** Timer Heating Wednesday */
   @inherit(r_t0, u_t0, w_t0)
   @ext(0x02, 0x00)
@@ -1724,6 +2142,141 @@ namespace Bass3 {
     to_min: UCH;
 
     /** Heating schedule Wednesday Slot 3 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 4 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x03)
+  model Z1Timer_Wednesday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 5 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x04)
+  model Z1Timer_Wednesday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 6 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x05)
+  model Z1Timer_Wednesday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 7 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x06)
+  model Z1Timer_Wednesday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 8 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x07)
+  model Z1Timer_Wednesday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 9 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x08)
+  model Z1Timer_Wednesday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 10 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x09)
+  model Z1Timer_Wednesday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 11 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x0a)
+  model Z1Timer_Wednesday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 12 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x02, 0x0b)
+  model Z1Timer_Wednesday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Wednesday Slot 12 (HH;MM;HH;MM) */
     @unit("°C")
     @divisor(10)
     temp: UIN;
@@ -1774,6 +2327,141 @@ namespace Bass3 {
     temp: UIN;
   }
 
+  /** Timer Heating Thursday Slot 4 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x03)
+  model Z1Timer_Thursday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 5 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x04)
+  model Z1Timer_Thursday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 6 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x05)
+  model Z1Timer_Thursday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 7 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x06)
+  model Z1Timer_Thursday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 8 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x07)
+  model Z1Timer_Thursday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 9 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x08)
+  model Z1Timer_Thursday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 10 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x09)
+  model Z1Timer_Thursday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 11 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x0a)
+  model Z1Timer_Thursday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 12 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x03, 0x0b)
+  model Z1Timer_Thursday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Thursday Slot 12 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
   /** Timer Heating Friday */
   @inherit(r_t0, u_t0, w_t0)
   @ext(0x04, 0x00)
@@ -1814,6 +2502,141 @@ namespace Bass3 {
     to_min: UCH;
 
     /** Heating schedule Friday Slot 3 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 4 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x03)
+  model Z1Timer_Friday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 5 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x04)
+  model Z1Timer_Friday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 6 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x05)
+  model Z1Timer_Friday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 7 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x06)
+  model Z1Timer_Friday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 8 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x07)
+  model Z1Timer_Friday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 9 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x08)
+  model Z1Timer_Friday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 10 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x09)
+  model Z1Timer_Friday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 11 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x0a)
+  model Z1Timer_Friday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 12 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x04, 0x0b)
+  model Z1Timer_Friday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Friday Slot 12 (HH;MM;HH;MM) */
     @unit("°C")
     @divisor(10)
     temp: UIN;
@@ -1864,6 +2687,141 @@ namespace Bass3 {
     temp: UIN;
   }
 
+  /** Timer Heating Saturday Slot 4 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x03)
+  model Z1Timer_Saturday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 5 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x04)
+  model Z1Timer_Saturday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 6 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x05)
+  model Z1Timer_Saturday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 7 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x06)
+  model Z1Timer_Saturday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 8 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x07)
+  model Z1Timer_Saturday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 9 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x08)
+  model Z1Timer_Saturday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 10 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x09)
+  model Z1Timer_Saturday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 11 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x0a)
+  model Z1Timer_Saturday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 12 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x05, 0x0b)
+  model Z1Timer_Saturday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Saturday Slot 12 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
   /** Timer Heating Sunday */
   @inherit(r_t0, u_t0, w_t0)
   @ext(0x06, 0x00)
@@ -1904,6 +2862,141 @@ namespace Bass3 {
     to_min: UCH;
 
     /** Heating schedule Sunday Slot 3 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 4 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x03)
+  model Z1Timer_Sunday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 5 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x04)
+  model Z1Timer_Sunday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 6 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x05)
+  model Z1Timer_Sunday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 7 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x06)
+  model Z1Timer_Sunday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 8 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x07)
+  model Z1Timer_Sunday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 9 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x08)
+  model Z1Timer_Sunday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 10 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x09)
+  model Z1Timer_Sunday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 11 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x0a)
+  model Z1Timer_Sunday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 12 */
+  @inherit(r_t0, u_t0, w_t0)
+  @ext(0x06, 0x0b)
+  model Z1Timer_Sunday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Heating schedule Sunday Slot 12 (HH;MM;HH;MM) */
     @unit("°C")
     @divisor(10)
     temp: UIN;
@@ -1964,6 +3057,231 @@ namespace Bass3 {
   @inherit(u_t0_passive)
   @ext(0x00, 0x02)
   model Z1Timer_Monday_Slot3_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 4 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x03)
+  model Z1Timer_Monday_Slot4_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 5 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x04)
+  model Z1Timer_Monday_Slot5_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 6 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x05)
+  model Z1Timer_Monday_Slot6_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 7 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x06)
+  model Z1Timer_Monday_Slot7_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 8 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x07)
+  model Z1Timer_Monday_Slot8_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 9 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x08)
+  model Z1Timer_Monday_Slot9_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 10 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x09)
+  model Z1Timer_Monday_Slot10_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 11 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x0a)
+  model Z1Timer_Monday_Slot11_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Monday Slot 12 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x00, 0x0b)
+  model Z1Timer_Monday_Slot12_Passive {
     @out
     total_slots: UCH;
 
@@ -2060,6 +3378,231 @@ namespace Bass3 {
     temp: UIN;
   }
 
+  /** Timer Heating Tuesday Slot 4 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x03)
+  model Z1Timer_Tuesday_Slot4_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 5 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x04)
+  model Z1Timer_Tuesday_Slot5_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 6 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x05)
+  model Z1Timer_Tuesday_Slot6_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 7 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x06)
+  model Z1Timer_Tuesday_Slot7_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 8 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x07)
+  model Z1Timer_Tuesday_Slot8_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 9 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x08)
+  model Z1Timer_Tuesday_Slot9_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 10 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x09)
+  model Z1Timer_Tuesday_Slot10_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 11 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x0a)
+  model Z1Timer_Tuesday_Slot11_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Tuesday Slot 12 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x01, 0x0b)
+  model Z1Timer_Tuesday_Slot12_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
   /** Timer Heating Wednesday Passive */
   @inherit(u_t0_passive)
   @ext(0x02, 0x00)
@@ -2114,6 +3657,231 @@ namespace Bass3 {
   @inherit(u_t0_passive)
   @ext(0x02, 0x02)
   model Z1Timer_Wednesday_Slot3_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 4 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x03)
+  model Z1Timer_Wednesday_Slot4_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 5 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x04)
+  model Z1Timer_Wednesday_Slot5_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 6 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x05)
+  model Z1Timer_Wednesday_Slot6_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 7 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x06)
+  model Z1Timer_Wednesday_Slot7_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 8 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x07)
+  model Z1Timer_Wednesday_Slot8_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 9 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x08)
+  model Z1Timer_Wednesday_Slot9_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 10 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x09)
+  model Z1Timer_Wednesday_Slot10_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 11 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x0a)
+  model Z1Timer_Wednesday_Slot11_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Wednesday Slot 12 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x02, 0x0b)
+  model Z1Timer_Wednesday_Slot12_Passive {
     @out
     total_slots: UCH;
 
@@ -2210,6 +3978,231 @@ namespace Bass3 {
     temp: UIN;
   }
 
+  /** Timer Heating Thursday Slot 4 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x03)
+  model Z1Timer_Thursday_Slot4_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 5 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x04)
+  model Z1Timer_Thursday_Slot5_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 6 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x05)
+  model Z1Timer_Thursday_Slot6_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 7 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x06)
+  model Z1Timer_Thursday_Slot7_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 8 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x07)
+  model Z1Timer_Thursday_Slot8_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 9 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x08)
+  model Z1Timer_Thursday_Slot9_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 10 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x09)
+  model Z1Timer_Thursday_Slot10_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 11 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x0a)
+  model Z1Timer_Thursday_Slot11_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Thursday Slot 12 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x03, 0x0b)
+  model Z1Timer_Thursday_Slot12_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
   /** Timer Heating Friday Passive */
   @inherit(u_t0_passive)
   @ext(0x04, 0x00)
@@ -2264,6 +4257,231 @@ namespace Bass3 {
   @inherit(u_t0_passive)
   @ext(0x04, 0x02)
   model Z1Timer_Friday_Slot3_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 4 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x03)
+  model Z1Timer_Friday_Slot4_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 5 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x04)
+  model Z1Timer_Friday_Slot5_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 6 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x05)
+  model Z1Timer_Friday_Slot6_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 7 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x06)
+  model Z1Timer_Friday_Slot7_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 8 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x07)
+  model Z1Timer_Friday_Slot8_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 9 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x08)
+  model Z1Timer_Friday_Slot9_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 10 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x09)
+  model Z1Timer_Friday_Slot10_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 11 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x0a)
+  model Z1Timer_Friday_Slot11_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Friday Slot 12 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x04, 0x0b)
+  model Z1Timer_Friday_Slot12_Passive {
     @out
     total_slots: UCH;
 
@@ -2360,6 +4578,231 @@ namespace Bass3 {
     temp: UIN;
   }
 
+  /** Timer Heating Saturday Slot 4 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x03)
+  model Z1Timer_Saturday_Slot4_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 5 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x04)
+  model Z1Timer_Saturday_Slot5_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 6 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x05)
+  model Z1Timer_Saturday_Slot6_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 7 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x06)
+  model Z1Timer_Saturday_Slot7_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 8 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x07)
+  model Z1Timer_Saturday_Slot8_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 9 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x08)
+  model Z1Timer_Saturday_Slot9_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 10 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x09)
+  model Z1Timer_Saturday_Slot10_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 11 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x0a)
+  model Z1Timer_Saturday_Slot11_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Saturday Slot 12 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x05, 0x0b)
+  model Z1Timer_Saturday_Slot12_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
   /** Timer Heating Sunday Passive */
   @inherit(u_t0_passive)
   @ext(0x06, 0x00)
@@ -2414,6 +4857,231 @@ namespace Bass3 {
   @inherit(u_t0_passive)
   @ext(0x06, 0x02)
   model Z1Timer_Sunday_Slot3_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 4 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x03)
+  model Z1Timer_Sunday_Slot4_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 5 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x04)
+  model Z1Timer_Sunday_Slot5_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 6 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x05)
+  model Z1Timer_Sunday_Slot6_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 7 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x06)
+  model Z1Timer_Sunday_Slot7_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 8 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x07)
+  model Z1Timer_Sunday_Slot8_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 9 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x08)
+  model Z1Timer_Sunday_Slot9_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 10 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x09)
+  model Z1Timer_Sunday_Slot10_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 11 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x0a)
+  model Z1Timer_Sunday_Slot11_Passive {
+    @out
+    total_slots: UCH;
+
+    @out
+    from_hour: UCH;
+
+    @out
+    from_min: UCH;
+
+    @out
+    to_hour: UCH;
+
+    @out
+    to_min: UCH;
+
+    @out
+    @unit("°C")
+    @divisor(10)
+    temp: UIN;
+  }
+
+  /** Timer Heating Sunday Slot 12 Passive */
+  @inherit(u_t0_passive)
+  @ext(0x06, 0x0b)
+  model Z1Timer_Sunday_Slot12_Passive {
     @out
     total_slots: UCH;
 
@@ -2797,6 +5465,141 @@ namespace Bass3 {
     cooling_temp: UIN;
   }
 
+  /** Timer Cooling Monday Slot 4 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x03)
+  model CoolingTimer_Monday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Monday Slot 5 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x04)
+  model CoolingTimer_Monday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Monday Slot 6 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x05)
+  model CoolingTimer_Monday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Monday Slot 7 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x06)
+  model CoolingTimer_Monday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Monday Slot 8 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x07)
+  model CoolingTimer_Monday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Monday Slot 9 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x08)
+  model CoolingTimer_Monday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Monday Slot 10 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x09)
+  model CoolingTimer_Monday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Monday Slot 11 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x0a)
+  model CoolingTimer_Monday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Monday Slot 12 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x00, 0x0b)
+  model CoolingTimer_Monday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Monday Slot 12 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
   /** Timer Cooling Tuesday */
   @inherit(r_t1, u_t1, w_t1)
   @ext(0x01, 0x00)
@@ -2837,6 +5640,141 @@ namespace Bass3 {
     to_min: UCH;
 
     /** Cooling schedule Tuesday Slot 3 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 4 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x03)
+  model CoolingTimer_Tuesday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 5 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x04)
+  model CoolingTimer_Tuesday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 6 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x05)
+  model CoolingTimer_Tuesday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 7 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x06)
+  model CoolingTimer_Tuesday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 8 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x07)
+  model CoolingTimer_Tuesday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 9 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x08)
+  model CoolingTimer_Tuesday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 10 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x09)
+  model CoolingTimer_Tuesday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 11 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x0a)
+  model CoolingTimer_Tuesday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Tuesday Slot 12 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x01, 0x0b)
+  model CoolingTimer_Tuesday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Tuesday Slot 12 (HH;MM;HH;MM) */
     @unit("°C")
     @divisor(10)
     cooling_temp: UIN;
@@ -2887,6 +5825,141 @@ namespace Bass3 {
     cooling_temp: UIN;
   }
 
+  /** Timer Cooling Wednesday Slot 4 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x03)
+  model CoolingTimer_Wednesday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Wednesday Slot 5 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x04)
+  model CoolingTimer_Wednesday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Wednesday Slot 6 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x05)
+  model CoolingTimer_Wednesday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Wednesday Slot 7 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x06)
+  model CoolingTimer_Wednesday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Wednesday Slot 8 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x07)
+  model CoolingTimer_Wednesday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Wednesday Slot 9 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x08)
+  model CoolingTimer_Wednesday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Wednesday Slot 10 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x09)
+  model CoolingTimer_Wednesday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Wednesday Slot 11 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x0a)
+  model CoolingTimer_Wednesday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Wednesday Slot 12 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x02, 0x0b)
+  model CoolingTimer_Wednesday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Wednesday Slot 12 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
   /** Timer Cooling Thursday */
   @inherit(r_t1, u_t1, w_t1)
   @ext(0x03, 0x00)
@@ -2927,6 +6000,141 @@ namespace Bass3 {
     to_min: UCH;
 
     /** Cooling schedule Thursday Slot 3 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 4 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x03)
+  model CoolingTimer_Thursday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 5 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x04)
+  model CoolingTimer_Thursday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 6 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x05)
+  model CoolingTimer_Thursday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 7 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x06)
+  model CoolingTimer_Thursday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 8 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x07)
+  model CoolingTimer_Thursday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 9 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x08)
+  model CoolingTimer_Thursday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 10 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x09)
+  model CoolingTimer_Thursday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 11 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x0a)
+  model CoolingTimer_Thursday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Thursday Slot 12 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x03, 0x0b)
+  model CoolingTimer_Thursday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Thursday Slot 12 (HH;MM;HH;MM) */
     @unit("°C")
     @divisor(10)
     cooling_temp: UIN;
@@ -2977,6 +6185,141 @@ namespace Bass3 {
     cooling_temp: UIN;
   }
 
+  /** Timer Cooling Friday Slot 4 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x03)
+  model CoolingTimer_Friday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Friday Slot 5 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x04)
+  model CoolingTimer_Friday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Friday Slot 6 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x05)
+  model CoolingTimer_Friday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Friday Slot 7 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x06)
+  model CoolingTimer_Friday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Friday Slot 8 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x07)
+  model CoolingTimer_Friday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Friday Slot 9 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x08)
+  model CoolingTimer_Friday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Friday Slot 10 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x09)
+  model CoolingTimer_Friday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Friday Slot 11 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x0a)
+  model CoolingTimer_Friday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Friday Slot 12 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x04, 0x0b)
+  model CoolingTimer_Friday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Friday Slot 12 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
   /** Timer Cooling Saturday */
   @inherit(r_t1, u_t1, w_t1)
   @ext(0x05, 0x00)
@@ -3022,6 +6365,141 @@ namespace Bass3 {
     cooling_temp: UIN;
   }
 
+  /** Timer Cooling Saturday Slot 4 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x03)
+  model CoolingTimer_Saturday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Saturday Slot 5 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x04)
+  model CoolingTimer_Saturday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Saturday Slot 6 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x05)
+  model CoolingTimer_Saturday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Saturday Slot 7 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x06)
+  model CoolingTimer_Saturday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Saturday Slot 8 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x07)
+  model CoolingTimer_Saturday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Saturday Slot 9 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x08)
+  model CoolingTimer_Saturday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Saturday Slot 10 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x09)
+  model CoolingTimer_Saturday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Saturday Slot 11 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x0a)
+  model CoolingTimer_Saturday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Saturday Slot 12 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x05, 0x0b)
+  model CoolingTimer_Saturday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Saturday Slot 12 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
   /** Timer Cooling Sunday */
   @inherit(r_t1, u_t1, w_t1)
   @ext(0x06, 0x00)
@@ -3062,6 +6540,141 @@ namespace Bass3 {
     to_min: UCH;
 
     /** Cooling schedule Sunday Slot 3 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 4 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x03)
+  model CoolingTimer_Sunday_Slot4 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 4 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 5 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x04)
+  model CoolingTimer_Sunday_Slot5 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 5 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 6 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x05)
+  model CoolingTimer_Sunday_Slot6 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 6 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 7 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x06)
+  model CoolingTimer_Sunday_Slot7 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 7 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 8 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x07)
+  model CoolingTimer_Sunday_Slot8 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 8 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 9 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x08)
+  model CoolingTimer_Sunday_Slot9 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 9 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 10 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x09)
+  model CoolingTimer_Sunday_Slot10 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 10 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 11 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x0a)
+  model CoolingTimer_Sunday_Slot11 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 11 (HH;MM;HH;MM) */
+    @unit("°C")
+    @divisor(10)
+    cooling_temp: UIN;
+  }
+
+  /** Timer Cooling Sunday Slot 12 */
+  @inherit(r_t1, u_t1, w_t1)
+  @ext(0x06, 0x0b)
+  model CoolingTimer_Sunday_Slot12 {
+    from_hour: UCH;
+    from_min: UCH;
+    to_hour: UCH;
+    to_min: UCH;
+
+    /** Cooling schedule Sunday Slot 12 (HH;MM;HH;MM) */
     @unit("°C")
     @divisor(10)
     cooling_temp: UIN;
@@ -3189,6 +6802,51 @@ namespace Bass3 {
   @ext(0x00, 0x02)
   model SilentTimer_Monday_Slot3 {}
 
+  /** Timer Silent Mode Monday Slot 4 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x03)
+  model SilentTimer_Monday_Slot4 {}
+
+  /** Timer Silent Mode Monday Slot 5 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x04)
+  model SilentTimer_Monday_Slot5 {}
+
+  /** Timer Silent Mode Monday Slot 6 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x05)
+  model SilentTimer_Monday_Slot6 {}
+
+  /** Timer Silent Mode Monday Slot 7 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x06)
+  model SilentTimer_Monday_Slot7 {}
+
+  /** Timer Silent Mode Monday Slot 8 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x07)
+  model SilentTimer_Monday_Slot8 {}
+
+  /** Timer Silent Mode Monday Slot 9 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x08)
+  model SilentTimer_Monday_Slot9 {}
+
+  /** Timer Silent Mode Monday Slot 10 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x09)
+  model SilentTimer_Monday_Slot10 {}
+
+  /** Timer Silent Mode Monday Slot 11 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x0a)
+  model SilentTimer_Monday_Slot11 {}
+
+  /** Timer Silent Mode Monday Slot 12 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x00, 0x0b)
+  model SilentTimer_Monday_Slot12 {}
+
   /** Timer Silent Mode Tuesday */
   @inherit(r_t4, u_t4, w_t4)
   @ext(0x01, 0x00)
@@ -3203,6 +6861,51 @@ namespace Bass3 {
   @inherit(r_t4, u_t4, w_t4)
   @ext(0x01, 0x02)
   model SilentTimer_Tuesday_Slot3 {}
+
+  /** Timer Silent Mode Tuesday Slot 4 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x03)
+  model SilentTimer_Tuesday_Slot4 {}
+
+  /** Timer Silent Mode Tuesday Slot 5 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x04)
+  model SilentTimer_Tuesday_Slot5 {}
+
+  /** Timer Silent Mode Tuesday Slot 6 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x05)
+  model SilentTimer_Tuesday_Slot6 {}
+
+  /** Timer Silent Mode Tuesday Slot 7 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x06)
+  model SilentTimer_Tuesday_Slot7 {}
+
+  /** Timer Silent Mode Tuesday Slot 8 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x07)
+  model SilentTimer_Tuesday_Slot8 {}
+
+  /** Timer Silent Mode Tuesday Slot 9 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x08)
+  model SilentTimer_Tuesday_Slot9 {}
+
+  /** Timer Silent Mode Tuesday Slot 10 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x09)
+  model SilentTimer_Tuesday_Slot10 {}
+
+  /** Timer Silent Mode Tuesday Slot 11 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x0a)
+  model SilentTimer_Tuesday_Slot11 {}
+
+  /** Timer Silent Mode Tuesday Slot 12 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x01, 0x0b)
+  model SilentTimer_Tuesday_Slot12 {}
 
   /** Timer Silent Mode Wednesday */
   @inherit(r_t4, u_t4, w_t4)
@@ -3219,6 +6922,51 @@ namespace Bass3 {
   @ext(0x02, 0x02)
   model SilentTimer_Wednesday_Slot3 {}
 
+  /** Timer Silent Mode Wednesday Slot 4 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x03)
+  model SilentTimer_Wednesday_Slot4 {}
+
+  /** Timer Silent Mode Wednesday Slot 5 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x04)
+  model SilentTimer_Wednesday_Slot5 {}
+
+  /** Timer Silent Mode Wednesday Slot 6 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x05)
+  model SilentTimer_Wednesday_Slot6 {}
+
+  /** Timer Silent Mode Wednesday Slot 7 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x06)
+  model SilentTimer_Wednesday_Slot7 {}
+
+  /** Timer Silent Mode Wednesday Slot 8 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x07)
+  model SilentTimer_Wednesday_Slot8 {}
+
+  /** Timer Silent Mode Wednesday Slot 9 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x08)
+  model SilentTimer_Wednesday_Slot9 {}
+
+  /** Timer Silent Mode Wednesday Slot 10 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x09)
+  model SilentTimer_Wednesday_Slot10 {}
+
+  /** Timer Silent Mode Wednesday Slot 11 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x0a)
+  model SilentTimer_Wednesday_Slot11 {}
+
+  /** Timer Silent Mode Wednesday Slot 12 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x02, 0x0b)
+  model SilentTimer_Wednesday_Slot12 {}
+
   /** Timer Silent Mode Thursday */
   @inherit(r_t4, u_t4, w_t4)
   @ext(0x03, 0x00)
@@ -3233,6 +6981,51 @@ namespace Bass3 {
   @inherit(r_t4, u_t4, w_t4)
   @ext(0x03, 0x02)
   model SilentTimer_Thursday_Slot3 {}
+
+  /** Timer Silent Mode Thursday Slot 4 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x03)
+  model SilentTimer_Thursday_Slot4 {}
+
+  /** Timer Silent Mode Thursday Slot 5 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x04)
+  model SilentTimer_Thursday_Slot5 {}
+
+  /** Timer Silent Mode Thursday Slot 6 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x05)
+  model SilentTimer_Thursday_Slot6 {}
+
+  /** Timer Silent Mode Thursday Slot 7 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x06)
+  model SilentTimer_Thursday_Slot7 {}
+
+  /** Timer Silent Mode Thursday Slot 8 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x07)
+  model SilentTimer_Thursday_Slot8 {}
+
+  /** Timer Silent Mode Thursday Slot 9 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x08)
+  model SilentTimer_Thursday_Slot9 {}
+
+  /** Timer Silent Mode Thursday Slot 10 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x09)
+  model SilentTimer_Thursday_Slot10 {}
+
+  /** Timer Silent Mode Thursday Slot 11 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x0a)
+  model SilentTimer_Thursday_Slot11 {}
+
+  /** Timer Silent Mode Thursday Slot 12 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x03, 0x0b)
+  model SilentTimer_Thursday_Slot12 {}
 
   /** Timer Silent Mode Friday */
   @inherit(r_t4, u_t4, w_t4)
@@ -3249,6 +7042,51 @@ namespace Bass3 {
   @ext(0x04, 0x02)
   model SilentTimer_Friday_Slot3 {}
 
+  /** Timer Silent Mode Friday Slot 4 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x03)
+  model SilentTimer_Friday_Slot4 {}
+
+  /** Timer Silent Mode Friday Slot 5 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x04)
+  model SilentTimer_Friday_Slot5 {}
+
+  /** Timer Silent Mode Friday Slot 6 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x05)
+  model SilentTimer_Friday_Slot6 {}
+
+  /** Timer Silent Mode Friday Slot 7 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x06)
+  model SilentTimer_Friday_Slot7 {}
+
+  /** Timer Silent Mode Friday Slot 8 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x07)
+  model SilentTimer_Friday_Slot8 {}
+
+  /** Timer Silent Mode Friday Slot 9 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x08)
+  model SilentTimer_Friday_Slot9 {}
+
+  /** Timer Silent Mode Friday Slot 10 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x09)
+  model SilentTimer_Friday_Slot10 {}
+
+  /** Timer Silent Mode Friday Slot 11 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x0a)
+  model SilentTimer_Friday_Slot11 {}
+
+  /** Timer Silent Mode Friday Slot 12 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x04, 0x0b)
+  model SilentTimer_Friday_Slot12 {}
+
   /** Timer Silent Mode Saturday */
   @inherit(r_t4, u_t4, w_t4)
   @ext(0x05, 0x00)
@@ -3264,6 +7102,51 @@ namespace Bass3 {
   @ext(0x05, 0x02)
   model SilentTimer_Saturday_Slot3 {}
 
+  /** Timer Silent Mode Saturday Slot 4 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x03)
+  model SilentTimer_Saturday_Slot4 {}
+
+  /** Timer Silent Mode Saturday Slot 5 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x04)
+  model SilentTimer_Saturday_Slot5 {}
+
+  /** Timer Silent Mode Saturday Slot 6 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x05)
+  model SilentTimer_Saturday_Slot6 {}
+
+  /** Timer Silent Mode Saturday Slot 7 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x06)
+  model SilentTimer_Saturday_Slot7 {}
+
+  /** Timer Silent Mode Saturday Slot 8 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x07)
+  model SilentTimer_Saturday_Slot8 {}
+
+  /** Timer Silent Mode Saturday Slot 9 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x08)
+  model SilentTimer_Saturday_Slot9 {}
+
+  /** Timer Silent Mode Saturday Slot 10 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x09)
+  model SilentTimer_Saturday_Slot10 {}
+
+  /** Timer Silent Mode Saturday Slot 11 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x0a)
+  model SilentTimer_Saturday_Slot11 {}
+
+  /** Timer Silent Mode Saturday Slot 12 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x05, 0x0b)
+  model SilentTimer_Saturday_Slot12 {}
+
   /** Timer Silent Mode Sunday */
   @inherit(r_t4, u_t4, w_t4)
   @ext(0x06, 0x00)
@@ -3278,6 +7161,51 @@ namespace Bass3 {
   @inherit(r_t4, u_t4, w_t4)
   @ext(0x06, 0x02)
   model SilentTimer_Sunday_Slot3 {}
+
+  /** Timer Silent Mode Sunday Slot 4 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x03)
+  model SilentTimer_Sunday_Slot4 {}
+
+  /** Timer Silent Mode Sunday Slot 5 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x04)
+  model SilentTimer_Sunday_Slot5 {}
+
+  /** Timer Silent Mode Sunday Slot 6 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x05)
+  model SilentTimer_Sunday_Slot6 {}
+
+  /** Timer Silent Mode Sunday Slot 7 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x06)
+  model SilentTimer_Sunday_Slot7 {}
+
+  /** Timer Silent Mode Sunday Slot 8 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x07)
+  model SilentTimer_Sunday_Slot8 {}
+
+  /** Timer Silent Mode Sunday Slot 9 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x08)
+  model SilentTimer_Sunday_Slot9 {}
+
+  /** Timer Silent Mode Sunday Slot 10 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x09)
+  model SilentTimer_Sunday_Slot10 {}
+
+  /** Timer Silent Mode Sunday Slot 11 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x0a)
+  model SilentTimer_Sunday_Slot11 {}
+
+  /** Timer Silent Mode Sunday Slot 12 */
+  @inherit(r_t4, u_t4, w_t4)
+  @ext(0x06, 0x0b)
+  model SilentTimer_Sunday_Slot12 {}
 
   // 6.6 NUMBER OF ACTIVE TIME SLOTS PER DAY (MONDAY TO SUNDAY)
 
@@ -3542,8 +7470,18 @@ namespace Bass3 {
     yes: 1,
   }
 
-  enum Values_AppSessionStatus_status {
-    connected: 1,
-    disconnected: 0,
+  enum Values_SolarPumpKick_value {
+    off: 0,
+    on: 1,
+  }
+
+  enum Values_SolarPump_value {
+    off: 0,
+    on: 1,
+  }
+
+  enum Values_GatewayLpcSignal_value {
+    absent: 1,
+    present: 2,
   }
 }
