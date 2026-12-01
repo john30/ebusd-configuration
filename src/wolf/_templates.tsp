@@ -67,6 +67,9 @@ model ReadonlyRegister<T> {
 
 /** error code as displayed with parameters HG 80 to HG 89 (source: Wolf installation manual) */
 enum Values_errorcode {
+  /** no error */
+  none: 0x00,
+
   /** flow temperature exceeded the TBV shutdown limit */
   tbv_overheat: 0x01,
 
