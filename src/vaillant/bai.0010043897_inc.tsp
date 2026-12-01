@@ -1,6 +1,5 @@
 import "@ebusd/ebus-typespec";
 import "./_templates.tsp";
-import "./bai.emm_inc.tsp";
 import "./bai.308523_inc.tsp";
 using Ebus;
 using Ebus.Num;
@@ -14,8 +13,5 @@ namespace Bai._0010043897_inc {
   /** included parts */
   union _includes {
     Bai._308523_inc,
-
-    @conditionExt(Id.Id.id, 0x15, "='EMM00'")
-    Bai.Emm_inc,
   }
 }
