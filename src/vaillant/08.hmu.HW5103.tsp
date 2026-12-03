@@ -563,6 +563,15 @@ namespace Hmu_HW5103 {
     value: UCH;
   }
 
+  /** hot water operation mode as polled hourly by the myVaillant gateway (since gateway fw 404.1.30), same value as HwcOperationMode (b51a ff 34 44); not in the Vaillant export, values eco 0, normal 1, balanced 2 confirmed by mode switches on two units, Vaillant DomesticHotWaterOperationMode */
+  @inherit(r_7)
+  @ext(0x77, 0xb)
+  @Ebus.example("balanced", "08b50905540200770b", "050201770b02")
+  model RunDataHwcOperationMode {
+    @values(Values_hmuhwcopmode)
+    value: UCH;
+  }
+
   /** current operation mode, Vaillant ASW1_CurOpMode */
   @inherit(r_7)
   @ext(0x49, 0xd)
