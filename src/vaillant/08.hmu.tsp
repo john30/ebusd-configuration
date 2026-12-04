@@ -462,6 +462,35 @@ namespace Hmu {
     calibration: calibration;
   }
 
+  /** energy integral at which the compressor starts (installer menu "Compressor start at", -999 to 0) */
+  @inherit(r_3)
+  @ext(0x1e)
+  model CompressorStartAt {
+    value: integral;
+  }
+
+  /** maximum pressure difference over the building circuit (installer menu "CH max. delta P", 200 to 1100) */
+  @inherit(r_3)
+  @ext(0x1f)
+  model BuildingCircuitMaxDeltaP {
+    @unit("mbar")
+    value: UIN;
+  }
+
+  /** maximum return temperature (installer menu "Max. return temp.", 30 to 70) */
+  @inherit(r_3)
+  @ext(0x42)
+  model MaxReturnTemp {
+    value: temp;
+  }
+
+  /** compressor hysteresis heating (installer menu "Compr. hysteresis", 3 to 15) */
+  @inherit(r_3)
+  @ext(0x43)
+  model CompressorHysteresis {
+    value: calibration;
+  }
+
   @inherit(r_3)
   @ext(0x52, 0x34, 0x44)
   model HwcMode {
