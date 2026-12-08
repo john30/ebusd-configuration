@@ -349,6 +349,7 @@ namespace _700 {
   @ext(0x6c, 0)
   model Installer1 {
     /** installer's name */
+    @minLength(0)
     value: shortname;
   }
 
@@ -357,6 +358,7 @@ namespace _700 {
   @ext(0x6d, 0)
   model Installer2 {
     /** installer's name */
+    @minLength(0)
     value: shortname;
   }
 
@@ -365,6 +367,7 @@ namespace _700 {
   @ext(0x6f, 0)
   model PhoneNumber1 {
     /** installer's telephone number */
+    @minLength(0)
     value: shortphone;
   }
 
@@ -373,6 +376,7 @@ namespace _700 {
   @ext(0x70, 0)
   model PhoneNumber2 {
     /** installer's telephone number */
+    @minLength(0)
     value: shortphone;
   }
 
@@ -1140,6 +1144,7 @@ namespace _700 {
   @ext(0x16, 0)
   model Z1Shortname {
     /** short name of zone 1 */
+    @minLength(0)
     value: shortname;
   }
 
@@ -1148,6 +1153,7 @@ namespace _700 {
   @ext(0x17, 0)
   model Z1Name1 {
     /** name of zone 1 */
+    @minLength(0)
     value: zname;
   }
 
@@ -1156,6 +1162,7 @@ namespace _700 {
   @ext(0x18, 0)
   model Z1Name2 {
     /** name of zone 1 */
+    @minLength(0)
     value: zname;
   }
   // ##### zone 2 #####
@@ -1305,6 +1312,7 @@ namespace _700 {
   @ext(0x16, 0)
   model Z2Shortname {
     /** short name of zone 2 */
+    @minLength(0)
     value: shortname;
   }
 
@@ -1313,6 +1321,7 @@ namespace _700 {
   @ext(0x17, 0)
   model Z2Name1 {
     /** name of zone 2 */
+    @minLength(0)
     value: zname;
   }
 
@@ -1321,6 +1330,7 @@ namespace _700 {
   @ext(0x18, 0)
   model Z2Name2 {
     /** name of zone 2 */
+    @minLength(0)
     value: zname;
   }
   // ##### zone 3 #####
@@ -1470,6 +1480,7 @@ namespace _700 {
   @ext(0x16, 0)
   model Z3Shortname {
     /** short name of zone 3 */
+    @minLength(0)
     value: shortname;
   }
 
@@ -1478,6 +1489,7 @@ namespace _700 {
   @ext(0x17, 0)
   model Z3Name1 {
     /** name of zone 3 */
+    @minLength(0)
     value: zname;
   }
 
@@ -1486,6 +1498,7 @@ namespace _700 {
   @ext(0x18, 0)
   model Z3Name2 {
     /** name of zone 3 */
+    @minLength(0)
     value: zname;
   }
   // ##### timers #####
