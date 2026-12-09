@@ -26,10 +26,10 @@ namespace Hmu {
     state: UCH;
   }
 
-  /** operating phase with flow temperature, compressor modulation and flags (read by the controller and the VR921 every minute) */
+  /** compressor state with flow temperature, modulation and flags (read by the controller and the VR921 every minute; same message as StateCompressor in 08.hmux0, state codes differ by generation) */
   @inherit(r_1)
   @ext(0)
-  model Status00 {
+  model StateCompressor {
     /** flow temperature */
     flowtemp: temp;
 
@@ -41,7 +41,7 @@ namespace Hmu {
     @divisor(2)
     compressor: UCH;
 
-    /** operating phase: 0 off/no demand, 2 settling, 3 waiting with demand, 6 pre-run, 9 starting, 10 heating, 11 hot water, 12 stopping soon (minimum modulation, flow above target), 13 hot water ending, 14 overrun, 15 defrost starting, 16 defrost, 17 defrost ending */
+    /** state seen on HMU01: 0 off/no demand, 1 (rare), 2 settling, 3 waiting with demand, 6 pre-run, 9 starting, 10 heating, 11 hot water, 12 stopping soon (minimum modulation, flow above target), 13 hot water ending, 14 overrun, 15 defrost starting, 16 defrost, 17 defrost ending */
     phase: UCH;
 
     /** compressor running */
@@ -50,8 +50,8 @@ namespace Hmu {
     /** heat demand present */
     demand: BI3;
 
-    @maxLength(1)
-    ign_1: IGN;
+    /** fault flags: bit 0 fault active, bit 1 water pressure loss (set about 1 min before F.022) */
+    faults: UCH;
 
     /** heating side (set while heating and in its overrun, clear in hot water and defrost) */
     heatside: BI0;
