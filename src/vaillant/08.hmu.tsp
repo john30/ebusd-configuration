@@ -25,6 +25,52 @@ namespace Hmu {
     @values(Values_state)
     state: UCH;
   }
+
+  /** compressor state with flow temperature, modulation and flags (read by the controller and the VR921 every minute; same message as StateCompressor in 08.hmux0, state codes differ by generation) */
+  @inherit(r_1)
+  @ext(0)
+  model StateCompressor {
+    /** flow temperature */
+    flowtemp: temp;
+
+    @maxLength(1)
+    ign: IGN;
+
+    /** compressor modulation */
+    @unit("%")
+    @divisor(2)
+    compressor: UCH;
+
+    /** state seen on HMU01: 0 off/no demand, 1 (rare), 2 settling, 3 waiting with demand, 6 pre-run, 9 starting, 10 heating, 11 hot water, 12 stopping soon (minimum modulation, flow above target), 13 hot water ending, 14 overrun, 15 defrost starting, 16 defrost, 17 defrost ending */
+    phase: UCH;
+
+    /** compressor running */
+    running: BI0;
+
+    /** heat demand present */
+    demand: BI3;
+
+    /** fault flags: bit 0 fault active, bit 1 water pressure loss (set about 1 min before F.022) */
+    faults: UCH;
+
+    /** heating side (set while heating and in its overrun, clear in hot water and defrost) */
+    heatside: BI0;
+
+    /** defrost */
+    defrost: BI5;
+
+    @maxLength(1)
+    ign_2: IGN;
+  }
+
+  /** electric power consumption including standby (register 0x0B18, read by the VR921 every minute) */
+  @inherit(u)
+  @ext(0x18, 0xb)
+  model CurrentElectricPower {
+    @unit("W")
+    value: SIN;
+  }
+
   // Heatpump statistics
 
   /** default *r */

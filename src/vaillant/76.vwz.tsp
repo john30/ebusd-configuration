@@ -71,6 +71,46 @@ namespace Vwz {
     value: temps2;
   }
 
+  /** water side of the tower: request from the controller every 10 s with demand flags, answer with tank, supply and pressure */
+  @passive
+  @qq(0x10)
+  @id(MF, 0x12, 0xf)
+  model WaterSide {
+    /** space heating demand */
+    @out
+    hcdemand: BI0;
+
+    /** circulation pump on */
+    @out
+    circpump: BI1;
+
+    /** 1 normal, 2 hot water loading */
+    @out
+    hwcmode: UCH;
+
+    /** storage temperature */
+    @in
+    storagetemp: temp;
+
+    /** multifunction input */
+    @in
+    mfinput: UCH;
+
+    /** supply temperature in the tower */
+    @in
+    supplytemp: temp;
+
+    /** water pressure */
+    @in
+    @unit("bar")
+    @divisor(10)
+    pressure: UCH;
+
+    @in
+    @maxLength(1)
+    ign: IGN;
+  }
+
   enum Values_TestThreeWayValve {
     heating: 0,
     dhw: 1,

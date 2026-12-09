@@ -65,6 +65,7 @@ import "./vaillant/a1.sol.cc.tsp";
 import "./vaillant/broadcast.tsp";
 import "./vaillant/c0.wtw.tsp";
 import "./vaillant/e0.omu.tsp";
+import "./vaillant/e8.fmu.tsp";
 import "./vaillant/ec.sol.sc.tsp";
 import "./vaillant/ec.solsy.sc.tsp";
 import "./vaillant/ec.zeo.sc.tsp";
