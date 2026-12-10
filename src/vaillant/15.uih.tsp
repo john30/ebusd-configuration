@@ -50,15 +50,13 @@ namespace Uih {
   @ext(0x26, 0)
   model LanguageVariant is Register<languageVariant2>;
 
-  /** Holiday periods */
+  /** holiday period 1 from; 2 from; 1 to; 2 to */
   @inherit(r, w)
   @ext(0x43, 0)
   model HolidayPeriods {
-    /** Holiday periods */
     hfrom: hfrom;
-
-    hto: hto;
     hfrom_1: hfrom;
+    hto: hto;
     hto_1: hto;
   }
 
