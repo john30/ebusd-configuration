@@ -127,36 +127,44 @@ namespace Vwzio_HW0504 {
   @base(MF, 0x12)
   model u_12 {}
 
-  /** secondary pump and circuit status */
+  /** hydraulic station secondary circuit status and SG Ready / EVU contact inputs */
   @inherit(u_12)
-  @ext(0x0f, 0x02, 0x01)
+  @ext(0x0f)
   model SecondaryCircuitStatus {
-    @maxLength(7)
-    status: HEX;
+    /** pump mode */
+    @out
+    pump_mode: UCH;
+
+    /** valve mode */
+    @out
+    valve_mode: UCH;
+
+    /** cylinder / storage temperature */
+    @unit("°C")
+    storage_temp: D2C;
+
+    /** SG Ready / EVU contact inputs (bit0=ME/PV, bit1=EVU/S21) */
+    @values(Values_SgReadyStatus)
+    sg_ready_status: UCH;
+
+    /** buffer / hydraulic flow temperature */
+    @unit("°C")
+    buffer_temp: D2C;
+
+    /** water pressure */
+    @unit("bar")
+    @divisor(10)
+    pressure: UCH;
+
+    @maxLength(1)
+    ign: IGN;
   }
 
-  /** secondary pump and circuit status standby */
-  @inherit(u_12)
-  @ext(0x0f, 0x00, 0x01)
-  model SecondaryCircuitStatusStandby {
-    @maxLength(7)
-    status: HEX;
-  }
-
-  /** secondary pump and circuit status hwc */
-  @inherit(u_12)
-  @ext(0x0f, 0x02, 0x02)
-  model SecondaryCircuitStatusHwc {
-    @maxLength(7)
-    status: HEX;
-  }
-
-  /** secondary pump and circuit status 03 */
-  @inherit(u_12)
-  @ext(0x0f, 0x03, 0x01)
-  model SecondaryCircuitStatus03 {
-    @maxLength(7)
-    status: HEX;
+  enum Values_SgReadyStatus {
+    normal: 0,
+    pv_boost: 1,
+    evu_lock: 2,
+    evu_lock_pv_boost: 3,
   }
 
   /** hydraulic station pressure flow and operating state */
@@ -572,6 +580,50 @@ namespace Vwzio_HW0504 {
 
     @maxLength(5)
     ign_2: IGN;
+  }
+
+  /** default *uw for external load power limitation (b531, §14a EnWG) */
+  @passive
+  @write
+  @base(MF, 0x31)
+  model uw_31 {}
+
+  /** default *u for external load power limitation (b531) */
+  @passive
+  @base(MF, 0x31)
+  model u_31 {}
+
+  /** default *r for external load power limitation (b531) */
+  @base(MF, 0x31)
+  model r_31 {}
+
+  /** external load power limitation (§14a EnWG; 655350 = inactive) */
+  @inherit(uw_31)
+  @ext(0x01)
+  model LpcPowerLimit {
+    /** power limit */
+    @factor(10)
+    @unit("W")
+    value: UIN;
+
+    @in
+    @maxLength(1)
+    ign: IGN;
+  }
+
+  /** external load power limitation nominal / failsafe power range */
+  @inherit(r_31, u_31)
+  @ext(0x02)
+  model LpcNominalPowerRange {
+    /** minimum nominal power */
+    @factor(10)
+    @unit("W")
+    min_power: UIN;
+
+    /** maximum / failsafe power */
+    @factor(10)
+    @unit("W")
+    max_power: UIN;
   }
 
   /** included parts */
