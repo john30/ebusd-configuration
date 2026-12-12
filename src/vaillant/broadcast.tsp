@@ -55,4 +55,27 @@ namespace Broadcast {
   model Load {
     value: onoff;
   }
+
+  @qq(0x10)
+  @inherit(b_1)
+  @ext(0x5c)
+  model B505Status5C {
+    value: U1L;
+  }
+
+  @passive
+  @qq(0x10)
+  @zz(BROADCAST)
+  @id(MF, 0x8, 0x9)
+  model B508Status09 {
+    value: U1L;
+  }
+
+  @passive
+  @qq(0x10)
+  @zz(BROADCAST)
+  @id(MF, 0x10, 0x6)
+  model B510Status06 {
+    value: U1L;
+  }
 }

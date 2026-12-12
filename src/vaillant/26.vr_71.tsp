@@ -132,6 +132,15 @@ namespace Vr_71 {
     ignore: HEX;
   }
 
+  @passive
+  @qq(0x10)
+  @id(MF, 0x3, 0x7)
+  model DiagnosticList07 {
+    @out flags: U1L;
+    @out @maxLength(10) data: HEX;
+    response: U1L;
+  }
+
   enum Values_ActorState {
     off: 0,
     on: 20,

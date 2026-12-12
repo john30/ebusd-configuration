@@ -25,6 +25,13 @@ namespace _720 {
     value: errors;
   }
 
+  @passive
+  @qq(0xf1)
+  @id(MF, 0x3, 0, 2)
+  model CurrentService {
+    value: errors;
+  }
+
   /** default *r */
   @base(MF, 0x3, 1)
   model r_0b {}
@@ -69,6 +76,38 @@ namespace _720 {
   model r_1 {
     @maxLength(4)
     ign: IGN;
+  }
+
+  @passive
+  @qq(0xf1)
+  @inherit(r_1)
+  @ext(4, 0)
+  model SystemRegister04 {
+    @maxLength(2) value: HEX;
+  }
+
+  @passive
+  @qq(0xf1)
+  @inherit(r_1)
+  @ext(0x67, 0)
+  model SystemTemp67 {
+    value: tempv;
+  }
+
+  @passive
+  @qq(0xf1)
+  @inherit(r_1)
+  @ext(0x68, 0)
+  model SystemTemp68 {
+    value: tempv;
+  }
+
+  @passive
+  @qq(0xf1)
+  @inherit(r_1)
+  @ext(0xb6, 0)
+  model SystemRegisterB6 {
+    value: U1L;
   }
 
   /** default *ri for user level "install" */
@@ -1793,6 +1832,14 @@ namespace _720 {
     value: percentv;
   }
 
+  @passive
+  @qq(0xf1)
+  @inherit(r_6)
+  @ext(0x2c, 0)
+  model Z1Register2C {
+    value: U1L;
+  }
+
   // ##### Zone 2 #####
 
   /** default *r */
@@ -2052,6 +2099,14 @@ namespace _720 {
   @ext(0x28, 0)
   model Z2RoomHumidity {
     value: percentv;
+  }
+
+  @passive
+  @qq(0xf1)
+  @inherit(r_7)
+  @ext(0x2c, 0)
+  model Z2Register2C {
+    value: U1L;
   }
 
   // ##### Zone 3 #####

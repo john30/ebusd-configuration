@@ -9,6 +9,20 @@ namespace Vaillant;
 
 // @zz(0x76)
 namespace Vwz {
+  /** Building circuit measurements sent by the HMU */
+  @passive
+  @qq(0x03)
+  @id(MF, 0x12, 0x13, 0)
+  model StationState {
+    @out
+    @unit("bar")
+    @divisor(10)
+    pressure: UCH;
+
+    @out @unit("l/h") flow: UIN;
+    @out state: UCH;
+  }
+
   // additions from PR 330 for HMU;0901;5103 / VWZ;0522;5103
   // Test menus on VWZ. EnableTest message needs to be sent before each of the read messages work.
 

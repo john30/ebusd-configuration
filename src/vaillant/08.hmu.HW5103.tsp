@@ -32,6 +32,67 @@ namespace Hmu_HW5103 {
     cycles: cntstarts;
   }
 
+  @passive
+  @qq(0xf1)
+  @id(MF, 0x3, 0, 2)
+  model CurrentService {
+    value: errors;
+  }
+
+  @passive
+  @qq(0xf1)
+  @id(MF, 0x3, 0, 4)
+  model DiagnosticList04 {
+    @maxLength(10) value: HEX;
+  }
+
+  /** Flow temperature reference and unscaled response */
+  @passive
+  @qq(0x10)
+  @id(MF, 0x7, 0x9)
+  model FlowReference {
+    @out reference: temp1;
+    response: UIN;
+  }
+
+  /** Internal identifier, distinct from the scan ID */
+  @passive
+  @qq(0x71)
+  @id(MF, 0x9, 0x28, 2)
+  model DeviceInfo {
+    @maxLength(2) prefix: HEX;
+    swmajor: U1L;
+    swminor: U1L;
+    @maxLength(3) data: HEX;
+    @maxLength(5) ident: STR;
+  }
+
+  @passive
+  @qq(0x10)
+  @id(MF, 0x12, 4)
+  model B512Request04 {
+    @out value: U1L;
+  }
+
+  @passive
+  @qq(0x10)
+  @id(MF, 0x13, 5)
+  model B513Request05 {
+    @out flags: U1L;
+    response: U1L;
+  }
+
+  /** Bit n (LSB first) indicates availability of register (group << 8) + n. */
+  @passive
+  @qq(0x71)
+  @id(MF, 0x1a, 4)
+  model RegisterAvailability {
+    @out sequence: U1L;
+    @out group: U1L;
+    echo: U1L;
+    @maxLength(13) mask: HEX;
+  }
+
   /** default *r */
   @base(MF, 0x1a, 0x5, 0xff, 0x32)
   model r_2 {
