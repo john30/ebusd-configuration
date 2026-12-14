@@ -480,9 +480,9 @@ namespace _22090 {
       value: temp10;
     }
 
-    /** Normal Raumtemperatur 03-051 (menu addressed: page 0x63 entry 4, user level, SW 0521) */
+    /** Normal Raumtemperatur 03-051 (parameter addressed) */
     @inherit(w)
-    @ext(0x63, 0x84, 0, 0xa)
+    @ext(0x3, 0xb3, 0, 0x4a)
     model Raum_normal_set {
       value: temp10;
     }
@@ -495,9 +495,9 @@ namespace _22090 {
       value: temp10;
     }
 
-    /** Spar Raumtemperatur 03-053 (menu addressed: page 0x63 entry 5, user level, SW 0521) */
+    /** Spar Raumtemperatur 03-053 (parameter addressed) */
     @inherit(w)
-    @ext(0x63, 0x85, 0, 0xa)
+    @ext(0x3, 0xb5, 0, 0x4a)
     model Raum_spar_set {
       value: temp10;
     }
@@ -642,9 +642,9 @@ namespace _22090 {
       value: temp10;
     }
 
-    /** Normal Warmwassertemperatur 05-051 (menu addressed: page 0x65 entry 1, user level, SW 0521) */
+    /** Normal Warmwassertemperatur 05-051 (parameter addressed) */
     @inherit(w)
-    @ext(0x65, 0x81, 0, 0xe)
+    @ext(0x5, 0xb3, 0, 0x4e)
     model Normal_soll_set {
       value: temp10;
     }
