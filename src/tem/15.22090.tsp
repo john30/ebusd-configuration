@@ -142,13 +142,17 @@ namespace _22090 {
   @unit("°C")
   scalar temp_uin extends UIN;
 
+  /** Datum als Tage seit 30.12.1899 (ebusd DAY zählt ab 01.01.1900 und zeigt 2 Tage zu spät) */
+  @unit("d")
+  scalar temdate extends UIN;
+
   /** Ferienzeitraum (0 = leer) */
   model ferien {
     /** Beginn */
-    start: DAY;
+    start: temdate;
 
     /** Ende */
-    end: DAY;
+    end: temdate;
 
     @maxLength(6) ign: IGN;
   }
