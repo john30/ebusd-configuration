@@ -142,7 +142,7 @@ namespace _22090 {
   @unit("°C")
   scalar temp_uin extends UIN;
 
-  /** Datum als Tage seit 30.12.1899 (ebusd DAY zählt ab 01.01.1900 und zeigt 2 Tage zu spät) */
+  /** Datum als Tage seit 31.12.1899 (1 = 01.01.1900; ebusd DAY würde einen Tag zu spät anzeigen) */
   @unit("d")
   scalar temdate extends UIN;
 
