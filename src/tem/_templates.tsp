@@ -10,321 +10,445 @@ namespace Tem;
 alias MF = 0x10; // Ebus.Id.Values_manufacturers.TEM
 // Bartl TEM
 
-/** Datentyp */
+// Templates for the TEM heat pump manager (see the protocol description in 15.22090.tsp).
+//
+// Every parameter answers with the same layout:
+//   header  tem_p (parameter number), type, unit
+//   limits  max, min
+//   value
+// Limits and value are 2 bytes each. One byte parameters use the low byte only, the high
+// byte of min then holds the step (0x00 = 1, 0x01 = 0.5, 0x09 = 0.1).
+//
+// Naming:
+//   limits<T>, limits1<T>       header with 2 byte or 1 byte limits of type T
+//   read<Value>, write<Value>   complete bodies of the read and write messages of a
+//                               parameter, used as "model X is readTemp10;"
+//   <quantity><divisor>         value scalars, e.g. temp10 = °C with divisor 10, temp10K = K,
+//                               with suffix _sch/_uch for one signed/unsigned byte
+
+// ---------------------------------------------------------------- header and limits
+
+/** Data type */
 @values(Values_type)
 scalar type extends UCH;
 
-/** Einheit */
+/** Unit */
 @values(Values_unit)
 scalar unit extends UCH;
 
-/** Maximum */
-scalar maxs extends SIN;
-
-/** Minimum */
-scalar mins extends SIN;
-
-/** Maximum (Teiler 10) */
-@divisor(10)
-scalar maxs_10 extends SIN;
-
-/** Minimum (Teiler 10) */
-@divisor(10)
-scalar mins_10 extends SIN;
-
-/** Weekday */
-scalar wd extends BDY;
-
-/** Range */
-scalar range extends SCH;
-
-/** Kommando */
-model command {
+/** Parameter number, type and unit */
+model header {
   tem_p: TEM_P;
   type: type;
   unit: unit;
 }
 
-/** Temperatur */
-@unit("°C")
-scalar temp1 extends SIN;
+/** Header with 2 byte limits */
+model limits<T> {
+  ...header;
 
-/** Temperatur */
-model temp1_1b {
-  sch: SCH;
-  @maxLength(1) ign: IGN;
+  /** Maximum */
+  max: T;
+
+  /** Minimum */
+  min: T;
 }
 
-/** Temperatur (Teiler 10) */
-@unit("°C")
-@divisor(10)
-scalar temp10 extends SIN;
+/** Header with 1 byte limits, the high byte of min holds the step */
+model limits1<T> {
+  ...header;
 
-/** Temperatur (Teiler 10K) */
-@unit("K")
-@divisor(10)
-scalar temp10K extends SIN;
+  /** Maximum */
+  max: T;
 
-/** Temperatur (Teiler 2) */
-@unit("°C")
-@divisor(2)
-scalar temp2 extends SIN;
+  @maxLength(1) max_high: IGN;
 
-/** Temperatur (Teiler 256) */
-@unit("°C")
-scalar temp256 extends D2B;
+  /** Minimum */
+  min: T;
 
-/** Maximum */
-scalar max_temp1 extends temp1;
-
-/** Minimum */
-scalar min_temp1 extends temp1;
-
-/** Maximum */
-model max_temp1_1b {
-  sch: SCH;
-  @maxLength(1) ign: IGN;
+  @maxLength(1) step: IGN;
 }
 
-/** Minimum */
-model min_temp1_1b {
-  sch: SCH;
-  @maxLength(1) ign: IGN;
+/** Header of a counter, limits are 1 byte each */
+model limitsCounter {
+  ...header;
+
+  /** Maximum */
+  max: UCH;
+
+  /** Minimum */
+  min: UCH;
 }
 
-/** Maximum */
-scalar max_temp10 extends temp10;
-
-/** Minimum */
-scalar min_temp10 extends temp10;
-
-/** Maximum */
-scalar max_temp10K extends temp10K;
-
-/** Minimum */
-scalar min_temp10K extends temp10K;
-
-/** Maximum */
-scalar max_temp2 extends temp2;
-
-/** Minimum */
-scalar min_temp2 extends temp2;
-
-/** Maximum */
-scalar max_time extends MIN;
-
-/** Minimum */
-scalar min_time extends MIN;
-
-/** Maximum */
-model max_wd {
-  wd: wd;
-  @maxLength(1) ign: IGN;
+/** Type of a parameter */
+enum Values_type {
+  none: 0x00,
+  signed: 0x01,
+  on_off: 0x02,
+  number: 0x04,
+  selection: 0x09,
+  decimal_1: 0x0d,
+  decimal_2: 0x0e,
+  counter: 0x1d,
+  time_program: 0x1e,
+  limit: 0x40,
+  limit_decimal_1: 0x4d,
+  setpoint: 0x80,
+  setpoint_decimal_1: 0x8d,
+  range: 0xc0,
+  range_signed: 0xc1,
 }
 
-/** Minimum */
-model min_wd {
-  wd: wd;
-  @maxLength(1) ign: IGN;
+/** Unit of a parameter */
+enum Values_unit {
+  none: 0x00,
+  °C: 0x02,
+  K: 0x04,
+  V: 0x06,
+  `%`: 0x08,
+  h: 0x0a,
+  min: 0x0c,
+  kW: 0x10,
+  kWh: 0x12,
+  `K/min`: 0x1c,
+  code: 0x22,
+  d: 0x26,
+  date: 0x28,
+  `hh:mm`: 0x2a,
+  `l/min`: 0x34,
+  `K/d`: 0x38,
+  MWh: 0x3c,
+  per_pulse: 0x44,
 }
 
-/** Maximum */
-model max_range {
-  range: range;
-  @maxLength(1) ign: IGN;
-}
-
-/** Minimum */
-model min_range {
-  range: range;
-  @maxLength(1) ign: IGN;
-}
-
-/** Parameter */
-model parameter1 {
-  command: command;
-  max: maxs;
-  min: mins;
-}
-
-/** Parameter10 */
-model parameter1_10 {
-  command: command;
-  max: maxs_10;
-  min: mins_10;
-}
-
-/** Parameter */
-model parameter2 {
-  command: command;
-  uch: UCH;
-  uch_1: UCH;
-}
-
-/** ParameterTemp1 */
-model parameter_temp1 {
-  command: command;
-  max: max_temp1;
-  min: min_temp1;
-}
-
-/** ParameterTemp1 */
-model parameter_temp1_1b {
-  command: command;
-  max: max_temp1_1b;
-  min: min_temp1_1b;
-}
-
-/** ParameterTemp10 */
-model parameter_temp10 {
-  command: command;
-  max: max_temp10;
-  min: min_temp10;
-}
-
-/** ParameterTemp10K */
-model parameter_temp10K {
-  command: command;
-  max: max_temp10K;
-  min: min_temp10K;
-}
-
-/** ParameterTemp2 */
-model parameter_temp2 {
-  command: command;
-  max: max_temp2;
-  min: min_temp2;
-}
-
-/** ParameterTime */
-model parameter_time {
-  command: command;
-  max: max_time;
-  min: min_time;
-}
-
-/** ParameterWeekday */
-model parameter_wd {
-  command: command;
-  max: max_wd;
-  min: min_wd;
-}
-
-/** ParameterRange */
-model parameter_range {
-  command: command;
-  max: max_range;
-  max_1: min_range;
-}
-
-/** Binary Time */
-scalar btime extends BTI;
-
-/** Binary Date */
-scalar bdate extends BDA;
+// ---------------------------------------------------------------- value scalars, 2 bytes
 
 /** Status */
 scalar status extends UIN;
 
-/** Betriebsstunden (Teiler 10) */
+/** Number (divisor 10) */
+@divisor(10)
+scalar num10 extends SIN;
+
+/** Temperature (divisor 10) */
+@unit("°C")
+@divisor(10)
+scalar temp10 extends SIN;
+
+/** Temperature difference (divisor 10) */
+@unit("K")
+@divisor(10)
+scalar temp10K extends SIN;
+
+/** Date as days since 31.12.1899 (1 = 01.01.1900), DAY would show it one day late */
+@unit("d")
+scalar temdate extends UIN;
+
+// ---------------------------------------------------------------- value scalars, 1 byte
+
+/** Temperature in one signed byte */
+@unit("°C")
+scalar temp1_sch extends SCH;
+
+/** Temperature (divisor 2) in one signed byte */
+@unit("°C")
+@divisor(2)
+scalar temp2_sch extends SCH;
+
+/** Temperature difference (divisor 10) in one signed byte */
+@unit("K")
+@divisor(10)
+scalar temp10K_sch extends SCH;
+
+/** Temperature (divisor 2) in one unsigned byte */
+@unit("°C")
+@divisor(2)
+scalar temp2_uch extends UCH;
+
+/** Temperature difference (divisor 2) in one unsigned byte */
+@unit("K")
+@divisor(2)
+scalar temp2K_uch extends UCH;
+
+/** Temperature difference (divisor 10) in one unsigned byte */
+@unit("K")
+@divisor(10)
+scalar temp10K_uch extends UCH;
+
+/** Minutes (divisor 2) in one unsigned byte */
+@unit("min")
+@divisor(2)
+scalar mins2_uch extends UCH;
+
+/** Minutes (divisor 10) in one unsigned byte */
+@unit("min")
+@divisor(10)
+scalar mins10_uch extends UCH;
+
+/** Hours (divisor 2) in one unsigned byte */
 @unit("h")
-@divisor(100)
-scalar hcd100 extends HCD;
+@divisor(2)
+scalar hours2_uch extends UCH;
 
-/** Zeitprogramm 2 Stunden */
-model tp_2h {
-  bi: BI0;
-  bi_1: BI1;
-  bi_2: BI2;
-  bi_3: BI3;
-  bi_4: BI4;
-  bi_5: BI5;
-  bi_6: BI6;
-  bi_7: BI7;
+/** Hours (divisor 10) in one unsigned byte */
+@unit("h")
+@divisor(10)
+scalar hours10_uch extends UCH;
+
+/** Days (divisor 10) in one unsigned byte */
+@unit("d")
+@divisor(10)
+scalar days10_uch extends UCH;
+
+/** Flow rate (divisor 10) in one unsigned byte */
+@unit("l/min")
+@divisor(10)
+scalar flow10_uch extends UCH;
+
+/** Gradient (divisor 10) in one unsigned byte */
+@unit("K/min")
+@divisor(10)
+scalar gradient10_uch extends UCH;
+
+// ---------------------------------------------------------------- composite values
+
+/** Minutes of an operating hours counter (one HCD byte, 0 - 59) */
+@unit("min")
+scalar hcd_minutes extends UCH;
+
+/** Operating hours */
+@unit("h")
+scalar hcd_hours extends HCD3;
+
+/** Operating hours counter: hours and minutes */
+model hours_minutes {
+  /** Minutes */
+  minutes: hcd_minutes;
+
+  /** Operating hours */
+  hours: hcd_hours;
 }
 
-/** Zeitprogramm 8 Stunden */
-model tp_8h {
-  tp_2h: tp_2h;
-  tp_2h_1: tp_2h;
-  tp_2h_2: tp_2h;
-  tp_2h_3: tp_2h;
+/** Time program: assignment of the days and up to 7 day programs */
+model schedule {
+  /** Number of different day programs - 1 */
+  programs: UCH;
+
+  /** Number of day blocks (groups of more than one day) */
+  blocks: UCH;
+
+  /** Day program Monday */
+  mo: UCH;
+
+  /** Day program Tuesday */
+  tu: UCH;
+
+  /** Day program Wednesday */
+  we: UCH;
+
+  /** Day program Thursday */
+  th: UCH;
+
+  /** Day program Friday */
+  fr: UCH;
+
+  /** Day program Saturday */
+  sa: UCH;
+
+  /** Day program Sunday */
+  su: UCH;
+
+  @maxLength(1) ign: IGN;
+
+  /** Day program 0 (1 bit = 15 min from 00:00) */
+  @maxLength(12) program0: HEX;
+
+  /** Day program 1 (1 bit = 15 min from 00:00) */
+  @maxLength(12) program1: HEX;
+
+  /** Day program 2 (1 bit = 15 min from 00:00) */
+  @maxLength(12) program2: HEX;
+
+  /** Day program 3 (1 bit = 15 min from 00:00) */
+  @maxLength(12) program3: HEX;
+
+  /** Day program 4 (1 bit = 15 min from 00:00) */
+  @maxLength(12) program4: HEX;
+
+  /** Day program 5 (1 bit = 15 min from 00:00) */
+  @maxLength(12) program5: HEX;
+
+  /** Day program 6 (1 bit = 15 min from 00:00) */
+  @maxLength(12) program6: HEX;
 }
 
-/** Zeitprogramm 20 Stunden */
-model tp_20h {
-  tp_2h: tp_2h;
-  tp_2h_1: tp_2h;
-  tp_2h_2: tp_2h;
-  tp_2h_3: tp_2h;
-  tp_2h_4: tp_2h;
-  tp_2h_5: tp_2h;
-  tp_2h_6: tp_2h;
-  tp_2h_7: tp_2h;
-  tp_2h_8: tp_2h;
-  tp_2h_9: tp_2h;
+/** Holiday period */
+model holiday {
+  /** Start */
+  start: temdate;
+
+  /** End */
+  end: temdate;
+
+  @maxLength(6) ign: IGN;
 }
 
-/** Modus Zeitprogramm */
-model tp_mode {
-  uch: UCH;
-  uch_1: UCH;
-  uch_2: UCH;
-  uch_3: UCH;
-  uch_4: UCH;
-  uch_5: UCH;
-  uch_6: UCH;
-  uch_7: UCH;
-  uch_8: UCH;
+/** Holiday periods 1..3 */
+model holidays {
+  /** Start of period 1 */
+  start1: temdate;
+
+  /** End of period 1 */
+  end1: temdate;
+
+  @maxLength(6) ign1: IGN;
+
+  /** Start of period 2 */
+  start2: temdate;
+
+  /** End of period 2 */
+  end2: temdate;
+
+  @maxLength(6) ign2: IGN;
+
+  /** Start of period 3 */
+  start3: temdate;
+
+  /** End of period 3 */
+  end3: temdate;
+
+  @maxLength(6) ign3: IGN;
+}
+
+// ---------------------------------------------------------------- message bodies
+// Read messages carry header and limits before the value, write messages only the value.
+// Generic templates lose unit and divisor when used with "is", therefore one model per type.
+
+/** Status or selection */
+model readStatus {
+  ...limits<SIN>;
+  value: status;
+}
+
+/** Status or selection */
+model writeStatus {
+  value: status;
+}
+
+/** Unsigned number */
+model readNumber {
+  ...limits<SIN>;
+  value: UIN;
+}
+
+/** Number in one signed byte */
+model readNumber1 {
+  ...limits1<SCH>;
+  value: SCH;
   @maxLength(1) ign: IGN;
 }
 
-/** Zeitprogramm Woche */
-model tp_week {
-  tp_20h: tp_20h;
-  tp_20h_1: tp_20h;
-  tp_20h_2: tp_20h;
-  tp_20h_3: tp_20h;
-  tp_20h_4: tp_20h;
-  tp_20h_5: tp_20h;
-  tp_20h_6: tp_20h;
-  tp_20h_7: tp_20h;
-  tp_8h: tp_8h;
+/** Number in one signed byte */
+model writeNumber1 {
+  value: SCH;
+  @maxLength(1) ign: IGN;
 }
 
-/** Zeitprogramm komplett */
-model tp_all {
-  tp_mode: tp_mode;
-  tp_20h: tp_20h;
-  tp_20h_1: tp_20h;
-  tp_20h_2: tp_20h;
-  tp_20h_3: tp_20h;
-  tp_20h_4: tp_20h;
-  tp_20h_5: tp_20h;
-  tp_20h_6: tp_20h;
-  tp_20h_7: tp_20h;
-  tp_8h: tp_8h;
+/** Temperature (divisor 10) */
+model readTemp10 {
+  ...limits<temp10>;
+  value: temp10;
 }
 
-enum Values_type {
-  none: 0x00,
-  on_off: 0x02,
-  Zeit: 0x04,
-  selection: 0x09,
-  Temperatur: 0x0d,
-  Dauer: 0x40,
-  TemperaturSchwelle: 0x4d,
-  TemperaturSoll: 0x8d,
-  range: 0xc0,
+/** Temperature (divisor 10) */
+model writeTemp10 {
+  value: temp10;
 }
 
-enum Values_unit {
-  none: 0x00,
-  _C: 0x02,
-  K: 0x04,
-  __0: 0x08,
-  h: 0x0a,
-  min: 0x0c,
-  kW: 0x10,
-  hh_mm: 0x2a,
+/** Temperature difference (divisor 10) */
+model writeTemp10K {
+  value: temp10K;
+}
+
+/** Minutes */
+model readMinutes {
+  ...limits<SIN>;
+
+  @unit("min")
+  value: UIN;
+}
+
+/** Minutes (divisor 10) */
+model writeMinutes10 {
+  @unit("min")
+  @divisor(10)
+  value: UIN;
+}
+
+/** Power (divisor 10) */
+model readPower10 {
+  ...limits<num10>;
+
+  @unit("kW")
+  @divisor(10)
+  value: SIN;
+}
+
+/** Power (divisor 10) */
+model writePower10 {
+  @unit("kW")
+  @divisor(10)
+  value: SIN;
+}
+
+/** Voltage (divisor 10) */
+model readVoltage10 {
+  ...limits<num10>;
+
+  @unit("V")
+  @divisor(10)
+  value: SIN;
+}
+
+/** Energy kWh part (divisor 10) */
+model readEnergyKwh10 {
+  ...limits<SIN>;
+
+  @unit("kWh")
+  @divisor(10)
+  value: SIN;
+}
+
+/** Energy MWh part */
+model readEnergyMwh {
+  ...limits<SIN>;
+
+  @unit("MWh")
+  value: UIN;
+}
+
+/** Flow rate (divisor 10) */
+model readFlow10 {
+  ...limits<SIN>;
+
+  @unit("l/min")
+  @divisor(10)
+  value: UIN;
+}
+
+/** Flow rate (divisor 10) */
+model writeFlow10 {
+  @unit("l/min")
+  @divisor(10)
+  value: UIN;
+}
+
+/** Time program part with 10 bytes */
+model writePart10 {
+  @maxLength(10) value: HEX;
+}
+
+/** Last time program part with 4 bytes */
+model writePart4 {
+  @maxLength(4) value: HEX;
 }
