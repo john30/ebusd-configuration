@@ -3870,3 +3870,493 @@ zone 2 label (second part): Bezeichnung Zone 2 Teil 2
 zone name: Name der Zone
 'ZustandOAWLogic: Output of "OAW_control" statemachine': 'ZustandOAWLogic: Output of "OAW_control" statemachine'
 ZweipunktAnalogSlct: Zweipunkt / Analogbetrieb
+'Time program: assignment of the days and up to 7 day programs': 'Zeitprogramm: Zuordnung der Tage und bis zu 7 Tagesprogramme'
+Number of different day programs - 1: Anzahl der verschiedenen Tagesprogramme - 1
+Number of day blocks (groups of more than one day): Anzahl der Tagblöcke (Gruppen aus mehr als einem Tag)
+Day program Monday: Tagesprogramm Montag
+Day program Tuesday: Tagesprogramm Dienstag
+Day program Wednesday: Tagesprogramm Mittwoch
+Day program Thursday: Tagesprogramm Donnerstag
+Day program Friday: Tagesprogramm Freitag
+Day program Saturday: Tagesprogramm Samstag
+Day program Sunday: Tagesprogramm Sonntag
+Day program 0 (1 bit = 15 min from 00:00): Tagesprogramm 0 (1 Bit = 15 min ab 00:00)
+Day program 1 (1 bit = 15 min from 00:00): Tagesprogramm 1 (1 Bit = 15 min ab 00:00)
+Day program 2 (1 bit = 15 min from 00:00): Tagesprogramm 2 (1 Bit = 15 min ab 00:00)
+Day program 3 (1 bit = 15 min from 00:00): Tagesprogramm 3 (1 Bit = 15 min ab 00:00)
+Day program 4 (1 bit = 15 min from 00:00): Tagesprogramm 4 (1 Bit = 15 min ab 00:00)
+Day program 5 (1 bit = 15 min from 00:00): Tagesprogramm 5 (1 Bit = 15 min ab 00:00)
+Day program 6 (1 bit = 15 min from 00:00): Tagesprogramm 6 (1 Bit = 15 min ab 00:00)
+Start of period 1: Beginn Zeitraum 1
+End of period 1: Ende Zeitraum 1
+Start of period 2: Beginn Zeitraum 2
+End of period 2: Ende Zeitraum 2
+Start of period 3: Beginn Zeitraum 3
+End of period 3: Ende Zeitraum 3
+Access level 04-043: Ebene Einsteller 04-043
+Current access level for the settings: Abfrage des aktuellen Zugangslevels für die Einsteller
+Set global password (256) 04-042: Globales Passwort setzen (256) 04-042
+Heat pump: Wärmepumpe
+Outside temperature 00-000: Außentemperatur 00-000
+Outside temperature: Außentemperatur
+Heat generator flow temperature 00-007: Vorlauftemperatur Wärmeerzeuger 00-007
+Heat generator flow temperature: Wärmeerzeuger Vorlauftemperatur
+Heat generator requested flow temperature setpoint 01-007: Vorlauftemperatur Sollwert Anforderung Wärmeerzeuger 01-007
+Calculated setpoint for the heat generator flow temperature: Berechneter Sollwert für die Wärmeerzeuger Vorlauftemperatur
+Heat generator return temperature 00-008: Rücklauftemperatur Wärmeerzeuger 00-008
+Heat generator return temperature: Wärmeerzeuger Rücklauftemperatur
+Heat source outlet temperature 00-070: Wärmequelle Austrittstemperatur 00-070
+Heat source outlet temperature from the evaporator: Wärmequellen Austrittstemperatur vom Verdampfer
+Heat source inlet temperature 00-071: Wärmequelle Eintrittstemperatur 00-071
+Heat source inlet temperature to the evaporator: Wärmequellen Eintrittstemperatur zum Verdampfer
+Hot gas temperature 00-072: Heißgastemperatur 00-072
+Hot gas temperature in the refrigerant circuit: Heißgastemperatur im Kältekreis
+State 02-053: Status 02-053
+Heat pump state: WP Status
+Switching cycles 02-080: Schaltzyklen 02-080
+Compressor switching cycles: Einschaltzyklen des Kompressors
+Operating hours 02-081: Betriebsstunden 02-081
+Compressor operating hours: Betriebsstunden des Kompressors
+Operating hours 2nd stage 02-082: Betriebsstunden 2. Stufe 02-082
+Compressor operating hours 2nd stage: Betriebsstunden des Kompressors 2. Stufe
+Switching cycles 2nd stage 02-083: Schaltzyklen 2. Stufe 02-083
+Compressor switching cycles 2nd stage: Einschaltzyklen des Kompressors 2. Stufe
+Flow temperature separate hot water energy metering 21-004: Vorlauftemperatur separate WW Energiemessung 21-004
+Flow temperature for the separate hot water charging energy metering: Vorlauftemperatur für die separate Warmwasser Ladeenergiemessung
+Heat generator type 09-007: Wärmeerzeuger Typ 09-007
+Heat generator type: Wärmeerzeuger Typ
+Heat generator operating mode 09-075: Betriebswahl Wärmeerzeuger 09-075
+Heat generator operating mode: Betriebswahl Wärmeerzeuger
+Heat pump application type 15-006: Applikationstyp Wärmepumpe 15-006
+Loads a predefined parameter set for the heat pump function: Damit kann ein vordefinierter Parametersatz für die Wärmepumpenfunktion
+  geladen werden
+Compressor 01-076: Verdichter 01-076
+Output for the compressor: Stellgröße für den Verdichter
+Diverter valve passive cooling 01-086: Umlenkventil Passiv Kühlung 01-086
+Output for the passive cooling diverter valve: Stellgröße für das Umlenkventil Passivkühlung
+Evaporator temperature 00-074: Verdampfertemperatur 00-074
+Successful defrost cycles 02-062: Erfolgreiche Abtauzyklen 02-062
+Failed defrost cycles 02-063: Erfolglose Abtauzyklen 02-063
+DT reference 1 02-064: DT Referenz 1 02-064
+Flow rate energy metering 21-002: Volumenstrom Energiemessung 21-002
+Current heating power 23-003 (energy metering, needs a flow meter): Heizleistung aktuell 23-003 (Energiemessung, benötigt
+  Durchflussmesser)
+Heating energy kWh part (0-999.9) 23-001: Heizenergie kWh-Anteil (0-999,9) 23-001
+Heating energy MWh part 23-010: Heizenergie MWh-Anteil 23-010
+Hot water energy kWh part 23-006: Warmwasserenergie kWh-Anteil 23-006
+Hot water energy MWh part 23-013: Warmwasserenergie MWh-Anteil 23-013
+Defrost energy kWh part 23-004: Abtauenergie kWh-Anteil 23-004
+Defrost energy MWh part 23-011: Abtauenergie MWh-Anteil 23-011
+eBUS heat generator address 04-027: eBUS Wärmeerzeuger Adresse 04-027
+Integrates a burner control unit into the heat generator function.: Mit diesem Einsteller kann ein Feuerungsautomat in die
+  Wärmeerzeugerfunktion eingebunden werden.
+Heat generator pump overrun time 09-000: Nachlaufzeit Wärmeerzeuger Pumpe 09-000
+After the heat generator demand ends, the heat generator pump keeps running for this overrun time.: Die Wärmeerzeugerpumpe
+  bleibt nach Abschalten der Wärmeerzeugeranforderung für die hier eingestellte Nachlaufzeit in Betrieb.
+Heat generator start delay 09-004: Einschaltverzögerung Wärmeerzeuger 09-004
+Start delay of the heat generator after a heat demand.: Einschaltverzögerung des Wärmeerzeugers nach einer Wärmeanforderung.
+Conditional enable heat generator 09-011: Bedingte Freigabe Wärmeerzeuger 09-011
+Sets a conditional enable for the heat generator.: Mit dieser Einstellung kann eine bedingte Freigabe für den Wärmeerzeuger
+  eingestellt werden.
+Outside temperature enable 09-012: Außentemperatur Freigabe 09-012
+Outside temperature at which the conditional enable of the heat generator takes place.: Mit der Einstellung wird die Außentemperatur,
+  bei der die bedingte Freigabe des Wärmeerzeugers erfolgt, bestimmt.
+Manual mode setpoint 09-020: Solltemperatur Handbetrieb 09-020
+Setpoint for the heat generator flow temperature in manual mode.: Sollwert für die Wärmeerzeuger Vorlauftemperatur im Handbetrieb.
+Heat generator control switch-off differential 09-021: Abschaltdifferenz Wärmeerzeuger Regelung 09-021
+The heat generator switches off when its flow sensor exceeds the flow setpoint plus this value.: Wird am WE Vorlauffühler
+  die Temperatur TWVSoll+Einstellwert überschritten, schaltet der WE aus.
+Heat generator minimum standstill time 09-023: Stillstandszeit minimal Wärmeerzeuger 09-023
+Minimum standstill time after the heat generator was switched off.: Mit dem Einsteller wird die minimale Stillstandszeit nach
+  einer Abschaltung des Wärmeerzeugers eingestellt.
+Heat generator minimum run time 09-031: Laufzeit minimal Wärmeerzeuger 09-031
+Minimum run time of the heat generator after switching on.: Minimale Laufzeit für den Wärmeerzeuger nach dem Einschalten.
+External heat generator lock 09-074: Externe Wärmeerzeuger Sperre 09-074
+Heat generator return temperature offset 09-079: Messwertanpassung WE Rücklauftemperatur 09-079
+Adjusts the measured heat generator return temperature.: Mit der Einstellung kann der Messwert der Wärmeerzeuger Rücklauftemperatur
+  angeglichen werden.
+Heat generator pump operating mode 09-099: Betriebsart Wärmeerzeugerpumpe 09-099
+Heat generator pump enabled with: Freigabe Wärmeerzeugerpumpe mit
+Heat generator maximum flow temperature 10-031: Maximaltemperatur Wärmeerzeuger Vorlauf 10-031
+The heat generator is switched off unconditionally when its maximum temperature is exceeded.: Wird die maximale WE-Temperatur
+  überschritten, wird der WE unbedingt abgeschaltet.
+Switch-on differential after maximum temperature shutdown 10-037: Einschaltdifferenz Maximaltemperaturabschaltung 10-037
+Hysteresis for switching on again after a maximum flow temperature shutdown.: Bei einer TWVmax-Abschaltung ist immer diese
+  eingestellte Hysterese für die Wiedereinschaltung wirksam.
+Hot gas maximum temperature 15-010: Heißgas Maximaltemperatur 15-010
+When the hot gas temperature exceeds this value, the compressor is switched off immediately and a hot gas fault is raised.: Übersteigt
+  die Heißgastemperatur den Einstellwert, wird der Verdichter sofort abgeschaltet und eine Heißgasstörung ausgelöst.
+Minimum condenser flow rate 15-011: Minimaler Kondensator Durchfluss 15-011
+Source pump standstill time in passive cooling 15-020: Stillstandszeit Quellenpumpe bei Passivkühlbetrieb 15-020
+Source pump overrun time 15-021: Nachlaufzeit Quellenpumpe 15-021
+Heat source outlet frost protection temperature 15-022: Frostschutztemperatur Wärmequelle Austritt 15-022
+Heat source pump cycle time 15-023: Zykluszeit Taktbetrieb Wärmequellenpumpe 15-023
+Source frost protection switch-off offset 15-025: Abschaltoffset Quellenfrostschutz 15-025
+Heat source inlet frost protection temperature 15-031: Frostschutztemperatur Wärmequellen Eintritt 15-031
+Low pressure fault delay heating mode 15-037: Verzögerung Niederdruckstörung Heizbetrieb 15-037
+Low pressure fault delay 15-046: Verzögerung Niederdruckstörung 15-046
+Heat generator pump frost threshold 15-048: Frosttemperaturschwelle Wärmeerzeugerpumpe 15-048
+Source outlet temperature offset 15-060: Messwertanpassung Quellenaustrittstemperatur 15-060
+Configuration source pressure fault 15-070: Konfiguration Quellendruck Störung 15-070
+Configuration source pump motor protection fault 15-071: Konfiguration Motorschutz Quellenpumpe Störung 15-071
+Configuration compressor motor protection fault 15-072: Konfiguration Motorschutz Verdichter Störung 15-072
+Configuration high pressure fault 15-075: Konfiguration Hochdruck Störung 15-075
+Configuration low pressure fault 15-076: Konfiguration Niederdruck Störung 15-076
+Configuration heat source frost protection fault 15-077: Konfiguration Wärmequellen Frostschutz Störung 15-077
+Configuration condenser frost protection fault 15-079: Konfiguration Kondensator Frostschutz Störung 15-079
+Configuration hot gas shutdown 15-083: Konfiguration Heißgasabschaltung 15-083
+Configuration condenser flow rate fault 15-085: Konfiguration Kondensator Durchfluss Störung 15-085
+Passive cooling frost protection temperature 15-090: Frostschutztemperatur Passiv Kühlbetrieb 15-090
+Configuration flow sensor 17-007: Konfiguration Durchflusssensor 17-007
+Flow rate heating 17-008: Durchfluss Heizbetrieb 17-008
+Flow rate hot water charging 17-009: Durchfluss Warmwasser Ladung 17-009
+Power correction factor 17-012: Korrekturfaktor Leistung 17-012
+Configuration flow sensor hot water 17-014: Konfiguration Durchflusssensor Warmwasserbetrieb 17-014
+Power correction factor hot water 17-015: Korrekturfaktor Leistung Warmwasserbetrieb 17-015
+Flow rate separate hot water charging 17-016: Durchfluss separate Warmwasser Ladung 17-016
+Heat generator pump power share for COP 17-017: WEP Leistungsanteil für COP Bestimmung 17-017
+Heat source pump power share for COP 17-018: WQP Leistungsanteil für COP Bestimmung 17-018
+Heat generator pump 01-022: Pumpe Wärmeerzeuger 01-022
+Output for the heat generator pump: Stellgröße für die Wärmeerzeugerpumpe
+Heat source pump 01-077: Pumpe Wärmequelle 01-077
+2nd heat generator (e.g. electric heater): 2. Wärmeerzeuger (z. B. Heizstab)
+2nd heat generator state 02-053: Status 2. Wärmeerzeuger 02-053
+2nd heat generator requested flow temperature setpoint 01-007: Vorlauftemperatur Sollwert Anforderung 2. Wärmeerzeuger 01-007
+2nd heat generator switching cycles 02-080: Schaltzyklen 2. Wärmeerzeuger 02-080
+2nd heat generator operating hours 02-081: Betriebsstunden 2. Wärmeerzeuger 02-081
+2nd heat generator heating energy kWh part 23-001: Heizenergie 2. Wärmeerzeuger kWh-Anteil 23-001
+2nd heat generator heating energy MWh part 23-010: Heizenergie 2. Wärmeerzeuger MWh-Anteil 23-010
+2nd heat generator type 09-007: Typ 2. Wärmeerzeuger 09-007
+2nd heat generator manual mode setpoint 09-020: Solltemperatur Handbetrieb 2. Wärmeerzeuger 09-020
+Setpoint for the 2nd heat generator in manual mode.: Sollwert für den 2. Wärmeerzeuger im Handbetrieb.
+2nd heat generator operating mode 09-075: Betriebswahl 2. Wärmeerzeuger 09-075
+In manual heating mode the 2nd heat generator is requested permanently with the manual setpoint 09-020.: Im Handbetrieb Heizen wird der 2. Wärmeerzeuger dauerhaft mit dem Hand-Sollwert 09-020 angefordert.
+Hot water: Warmwasser
+Hot water time program 05-061: Zeitprogramm Warmwasser 05-061
+Circulation time program 05-064: Zeitprogramm Zirkulation 05-064
+Legionella protection time program 05-062: Zeitprogramm Legionellenschutz 05-062
+Hot water temperature 00-004: Warmwassertemperatur 00-004
+Upper hot water storage temperature: Obere Warmwasserspeichertemperatur
+Hot water temperature setpoint 01-004: Warmwassertemperatur Sollwert 01-004
+Calculated setpoint for the hot water temperature: Berechneter Sollwert für die Warmwassertemperatur
+Hot water control state 02-052: Status Warmwasserregelung 02-052
+Hot water control state: Zustand Warmwasserregelung
+Hot water operating mode 05-050: Betriebswahl Warmwasser 05-050
+Hot water operating mode: Betriebswahl Warmwasserfunktion
+Normal hot water temperature 05-051: Normal Warmwassertemperatur 05-051
+Hot water setpoint: Mit dieser Einstellung wird der Warmwasser Sollwert eingestellt
+Hot water application type 05-076: Applikationstyp Warmwasserbereitung 05-076
+Selects a predefined application type: Mit dieser Einstellung kann ein entsprechend definierter Applikationstyp vorgewählt
+  werden
+Hot water charging request 01-054: Warmwasser Ladungsanforderung 01-054
+Output for the hot water charging request: Stellgröße für die Warmwasser-Ladungsanforderung
+Hot water circulation pump 01-065: Warmwasser Zirkulationspumpe 01-065
+Output for a hot water circulation pump: Stellgröße für eine Warmwasser Zirkulationspumpe
+Hot water charging pump 01-066: Warmwasser Ladepumpe 01-066
+Output for a hot water charging pump or diverter valve: Stellgröße für eine Warmwasser Ladepumpe oder Umlenkventil
+Hot water party timer 02-011: Partytimer Warmwasserbetrieb 02-011
+Holiday zone assignment 03-092: Ferien Zonenzuordnung 03-092
+Use the local holiday program or that of an existing heating circuit: Nutzung des lokalen Ferienprogramms oder das eines bestehenden
+  Heizkreises
+Timer zone assignment 03-093: Timer Zonenzuordnung 03-093
+Use the local timer functions or those of an existing heating circuit: Nutzung der lokalen Timerfunktionen oder die eines
+  bestehenden Heizkreises
+Operating mode zone assignment 03-094: Betriebswahl Zonenzuordnung 03-094
+Use the local operating mode or that of an existing heating circuit: Nutzung der lokalen Betriebswahl oder die eines bestehenden
+  Heizkreises
+Time program zone assignment 03-095: Zeitprogramm Zonenzuordnung 03-095
+Use the local time program or that of an existing heating circuit: Nutzung des lokalen Zeitprogramms oder das eines bestehenden
+  Heizkreises
+Hot water switch-on differential 05-000: Einschaltdifferenz Warmwasserbereitung 05-000
+Hot water charging starts when the hot water temperature falls below its setpoint by this value: Unterschreitet die Warmwassertemperatur
+  ihren Sollwert um den hier eingestellten Wert, wird eine Warmwasserladung gestartet
+Charging setpoint increase 05-001: Überhöhung Ladesollwert 05-001
+Increase of the charging setpoint: Mit diesem Einsteller kann eine Überhöhung für den Ladesollwert eingestellt werden
+Hot water charging priority 05-002: Warmwasser Ladevorrang 05-002
+Charging priority: Mit dieser Einstellung kann der Ladevorrang eingestellt werden
+Hot water charging pump overrun time 05-003: Nachlaufzeit Warmwasserladepumpe 05-003
+After hot water charging, the charging pump keeps running for this time: Nach erfolgter Warmwasserladung läuft die Ladepumpe
+  um die hier eingestellte Zeit nach
+Legionella protection temperature 05-004: Legionellenschutztemperatur 05-004
+Legionella protection or comfort hot water temperature: Mit dem Einsteller wird die Legionellenschutz- bzw. die Komfort Warmwassertemperatur
+  gewählt
+Charging pump overrun mode 05-005: Modus Ladepumpennachlauf 05-005
+Mode of the charging pump control: Wahl des Modus für die Ladepumpensteuerung
+Circulation pump 05-006: Zirkulationspumpe 05-006
+Enables the circulation pump function: Mit der Einstellung kann die Zirkulationspumpenfunktion aktiviert werden
+Pump request hot water charging 05-007: Pumpenanforderung Warmwasserladung 05-007
+Enables the heating circuit pump for hot water charging: Mit dem Einsteller kann die Heizkreispumpe für die Warmwasserladung
+  aktiviert werden
+Recharging enable temperature 05-010: Freigabetemperatur Nachladung 05-010
+? Above this hot water temperature the charging request to the central heat generator is switched off and an internal hot
+  water charging is switched on
+: Ist die WW-Temperatur höher als die eingestellte Nachladetemperatur, wird die Ladeanforderung an die zentrale WE-Anlage
+  abgeschaltet und eine WW-interne Ladung eingeschaltet
+Hot water charging mode 05-011: Modus Warmwasserladung 05-011
+Hot water mode: Einstellung Warmwassermodus
+Hot water setpoint reduction on fault 05-013: Reduktion Warmwassersollwert im Störfall 05-013
+On a heat generator fault the hot water setpoint is reduced by this value: Bei einer Wärmeerzeugerstörung wird der Warmwassersollwert
+  um den hier eingestellten Wert reduziert
+Forced energy number 05-039: Energiezwangzahl 05-039
+Reaction of the hot water circuit to forced energy: Mit der Einstellung kann die Reaktion des Warmwasserkreises auf Energiezwang
+  eingestellt werden
+Hot water fault duration 05-040: Fehlerdauer Warmwasser Störung 05-040
+? A fault is raised when the hot water temperature stays more than 5 K below its setpoint for longer than this time. 0=no
+  fault
+: Unterschreitet die Warmwassertemperatur den Sollwert länger als die hier eingestellte Zeit um mehr als 5 K, wird eine Störmeldung
+  generiert. 0=keine Störmeldung
+Maximum hot water setpoint limit 05-057: Maximale Warmwasser Sollwertbegrenzung 05-057
+Limits the range of the hot water setpoint (05-051).: Mit diesem Einsteller kann der Einstellbereich der Warmwasser Solltemperatur
+  (05-051) begrenzt werden.
+Maximum hot water charging time 05-081: Maximale Warmwasser Ladedauer 05-081
+? When the maximum charging time is exceeded, charging stops and only starts again when the switch-on differential (05-000)
+  is exceeded.
+: Wird die eingestellte Maximalladedauer überschritten, wird der Ladevorgang unterbrochen und erst wieder gestartet, wenn
+  die Einschaltdifferenz (05-000) zur aktuellen Warmwassertemperatur überschritten wird.
+Maximum recharging time after charging stop 05-082: Maximale Nachladedauer bei Ladungsabbruch 05-082
+With hot water mode (05-011) 6 or 7, recharging ends after this time. 0 disables recharging.: Wird bei Warmwassermode (05-011)
+  6 oder 7 die Nachladung aktiviert, kann diese mit der maximalen Nachladezeit nach der hier eingestellten Zeit beendet werden.
+  Bei Einstellung 0 wird die Nachladung gar nicht aktiviert.
+Heating circuit: Heizkreis
+Room temperature 00-001: Raumtemperatur 00-001
+Room temperature of a heating circuit: Raumtemperatur eines Heizkreises
+Heating time program 1 03-061: Zeitprogramm Heizung 1 03-061
+Heating time program 2 03-062: Zeitprogramm Heizung 2 03-062
+Heating time program 3 03-063: Zeitprogramm Heizung 3 03-063
+Room temperature setpoint 01-001: Raumtemperatur Sollwert 01-001
+Calculated setpoint for the room temperature: Berechneter Sollwert für die Raumtemperatur
+Heating circuit flow temperature 00-002: Heizkreis Vorlauftemperatur Ist 00-002
+Flow temperature of a heating circuit: Vorlauftemperatur eines Heizkreises
+Heating circuit flow temperature setpoint 01-002: Heizkreis Vorlauftemperatur Sollwert 01-002
+Calculated setpoint for the heating circuit flow temperature: Berechneter Sollwert für die Heizkreis Vorlauftemperatur
+Average outside temperature 02-020: Außentemperatur Mittelwert 02-020
+Calculated average outside temperature: Berechneter Außentemperatur Mittelwert
+Heating circuit control state 02-051: Status Heizkreisregelung 02-051
+Heating circuit control state: Zustand Heizkreisregelung
+Room protection temperature 03-000: Raumschutztemperatur 03-000
+Design flow temperature 03-013: Auslegungs Vorlauftemperatur 03-013
+Heating limit normal mode 03-021: Heizgrenze Normalbetrieb 03-021
+Heating operating mode 03-050: Betriebswahl Heizung 03-050
+Normal room temperature heating 03-051: Normal Raumtemperatur Heizbetrieb 03-051
+Reduced room temperature heating 03-053: Spar Raumtemperatur Heizbetrieb 03-053
+Comfort adjustment 03-058: Behaglichkeit 03-058
+Manual mode setpoint 07-009: Solltemperatur Handbetrieb 07-009
+Heating circuit application type 07-076: Applikationstyp Heizkreis 07-076
+Heating circuit pump 01-020: Heizkreispumpe 01-020
+Output for a heating circuit pump: Stellgröße für eine Heizkreispumpe
+Mixer 01-021: Mischer 01-021
+Output for a heating circuit mixing valve: Stellgröße für ein Heizkreis Mischventil
+Heating circuit holidays 03-071: Ferien Heizkreis 03-071
+Flow temperature base point heating 03-001: Fußpunkt Vorlauftemperatur Heizbetrieb 03-001
+Heating limit reduced mode 03-002: Heizgrenze Sparbetrieb 03-002
+Start optimization lead time 03-006: Startoptimierung Vorhaltezeit 03-006
+Room temperature compensation 03-007: Raumtemperatur Kompensation 03-007
+Design outside temperature heating 03-012: Auslegungs Außentemperatur Heizbetrieb 03-012
+Time constant for the average outside temperature 03-020: Zeitkonstante für Außentemperatur Mittelwertberechnung 03-020
+Outside temperature frost limit 03-023: Frostgrenze Außentemperatur 03-023
+Time constant for R 03-024: Zeitkonstante für R 03-024
+Deviation forced heating 03-025: Abweichung forciert Heizen 03-025
+Deviation heating off 03-026: Abweichung Heizen aus 03-026
+Room controller integral time 03-030: Nachstellzeit Raumregler 03-030
+Remote control present 03-091: Fernbedienung vorhanden 03-091
+Temperature zone assignment 03-096: Temperatur Zonenzuordnung 03-096
+Minimum system temperature 03-110: Minimale Anlagetemperatur 03-110
+System temperature switch-off differential 03-111: Abschaltdifferenz Anlagetemperatur 03-111
+Mixer control proportional band 07-000: Proportionalbereich Mischerregelung 07-000
+Heat generator flow setpoint increase 07-001: Wärmeerzeuger Überhöhung Vorlaufsollwert 07-001
+Minimum flow temperature 07-002: Minimale Vorlauftemperatur 07-002
+Heating circuit pump overrun 07-003: Pumpennachlauf Heizkreis 07-003
+Heating circuit type 07-005: Heizkreistyp 07-005
+Maximum flow temperature 07-008: Vorlauf Maximaltemperatur 07-008
+Heating circuit increase low tariff 07-031: Heizkreisüberhöhung Niedertarif 07-031
+Forced energy number 07-034: Energiezwangzahl 07-034
+Mixer neutral zone 07-041: Mischer Neutralzone 07-041
+Heat manager: Wärmemanager
+Buffer temperature top 00-015: Puffertemperatur oben 00-015
+Upper heating buffer temperature (switch-on temperature): Obere Heizungspuffer Temperatur (Einschalttemperatur)
+System setpoint hot water 01-097: Anlage Sollwert Warmwasserbetrieb 01-097
+Calculated setpoint for the system flow temperature in hot water charging: Berechneter Sollwert für die Anlagenvorlauftemperatur
+  Warmwasser Ladebetrieb
+System temperature 00-107: Anlagetemperatur 00-107
+System flow temperature for heating (manifold): Anlagen Vorlauftemperatur für Heizbetrieb (Verteiler)
+System temperature setpoint 01-107: Anlagetemperatur Sollwert 01-107
+Calculated setpoint for the system flow temperature in heating: Berechneter Sollwert für die Anlagenvorlauftemperatur Heizbetrieb
+Heating power heating 02-040: Heizleistung Heizbetrieb 02-040
+Calculated total heating power: Berechnete Gesamtheizleistung
+Heating power hot water 02-041: Heizleistung Warmwasser 02-041
+Calculated total hot water charging power: Berechnete Gesamt Warmwasser Ladeleistung
+Heat manager state 02-054: Status Wärmemanager 02-054
+Heat manager state: Zustand Wärmemanagerfunktion
+Heat manager operating mode 06-015: Betriebswahl Wärmemanager 06-015
+Manual mode setpoint 06-016: Solltemperatur Handbetrieb 06-016
+Heat manager application type 06-076: Applikationstyp Wärmemanager 06-076
+Maximum system hot water charging power 06-000: Maximale Warmwasser Ladeleistung System 06-000
+Maximum system heating power 06-001: Maximale Heizleistung System 06-001
+Maximum system cooling power 06-002: Maximale Kühlleistung System 06-002
+Buffer function 06-003: Pufferfunktion 06-003
+Heat generator setpoint increase 06-004: Überhöhung Wärmeerzeuger Sollwert 06-004
+Setpoint offset switch-on sensor buffer middle 06-005: Sollwertoffset Anschaltfühler Puffer Mitte 06-005
+Buffer minimum temperature 06-006: Puffer Minimaltemperatur 06-006
+Heat manager proportional band 06-010: Proportionalbereich Wärmemanager 06-010
+Heat manager integral time 06-011: Nachstellzeit Wärmemanager 06-011
+Heat manager derivative time 06-012: Vorhaltezeit Wärmemanager 06-012
+System flow setpoint reduction on fault 06-013: Reduktion Anlagevorlauf Sollwert bei Störung 06-013
+Maximum setpoint slope heating 06-017: Maximale Sollwertsteigung Heizbetrieb 06-017
+Maximum setpoint slope hot water 06-018: Maximale Sollwertsteigung Warmwasserbetrieb 06-018
+Sequence change time 06-020: Sequenzwechselzeit 06-020
+Buffer setpoint for forced energy 06-025: Puffer Solltemperatur für Energiezwang 06-025
+Buffer maximum temperature 06-026: Puffer Maximaltemperatur 06-026
+Buffer setpoint for special enable 06-027: Puffer Solltemperatur bei Sonderfreigabe 06-027
+Special enable overrun time 06-028: Nachlaufzeit Sonderfreigabe 06-028
+Hot water maximum temperature solar charging 08-059: Warmwasser Maximaltemperatur Solarladung 08-059
+Setpoint reduction with active solar 08-072: Sollwertreduktion bei Solar aktiv 08-072
+Solar power for setpoint reduction 08-073: Solarleistung Sollwertreduktion 08-073
+Hot water minimum temperature with active solar 08-079: Warmwasser Minimaltemperatur bei Solar aktiv 08-079
+Buffer diverter valve 22-065: Umlenkventil Puffer 22-065
+Output for the buffer diverter valve: Stellgröße für das Umlenkventil Puffer
+Global functions: Globalfunktionen
+Date 02-070: Datum 02-070
+Date: Datum
+Time 02-072: Uhrzeit 02-072
+Time: Uhrzeit
+Weekday 02-073: Wochentag 02-073
+Weekday: Wochentag
+Save sensor configuration 04-000: Fühlerkonfiguration speichern 04-000
+Commands 04-045: Kommandos 04-045
+Screed drying program mode 04-060: Austrocknungsprogramm Modus 04-060
+Global function application type 04-076: Applikationstyp Globalfunktion 04-076
+Hydraulic application 04-077: Hydraulikapplikation 04-077
+Software version 04-092: SW Version 04-092
+Hardware version 04-093: HW Version 04-093
+Software ID 04-094: SW ID Nr. 04-094
+Collective fault 01-099: Sammelstörung 01-099
+Collective fault output: Ausgang Sammelstörung
+Setpoint input function assignment 04-002: Sollwerteingang Funktionszuordnung 04-002
+eBUS unit number 04-020: eBUS Unit Nummer 04-020
+Multi-function output MFA 1 04-030: Multifunktionsausgang MFA 1 04-030
+Multi-function output MFA 2 04-031: Multifunktionsausgang MFA 2 04-031
+Setpoint output function assignment 04-037: Sollwertausgang Funktionszuordnung 04-037
+Minimum DC output 1 04-038: Minimalwert DC Ausgang 1 04-038
+Maximum DC output 1 04-039: Maximalwert DC Ausgang 1 04-039
+Service password 04-040: Service Passwort 04-040
+Flow setpoint rise heat-up phase 04-061: Vorlaufsollwertsteigung Aufheizphase 04-061
+Flow setpoint drop cool-down phase 04-062: Vorlaufsollwertabfall Abkühlphase 04-062
+Flow setpoint hold phase 04-063: Vorlaufsollwert Beharrungsphase 04-063
+Duration hold phase 04-064: Dauer Beharrungsphase 04-064
+Setpoint output function assignment 2 04-107: Sollwertausgang Funktionszuordnung 2 04-107
+Minimum DC output 2 04-108: Minimalwert DC Ausgang 2 04-108
+Maximum DC output 2 04-109: Maximalwert DC Ausgang 2 04-109
+Pulse input unit 17-000: Einheit Impulseingang 17-000
+Pulse rate 17-001: Impulsrate 17-001
+District line pump 01-063: Fernleitungspumpe 01-063
+Output for the district line pump: Stellgröße für die Fernleitungspumpe
+Data type: Datentyp
+Unit: Einheit
+Command: Kommando
+Temperature: Temperatur
+Temperature (divisor 10): Temperatur (Teiler 10)
+Temperature difference (divisor 10): Temperaturdifferenz (Teiler 10)
+Temperature (divisor 2): Temperatur (Teiler 2)
+compressor output, values 1/2 assumed from the maximum 2 reported by the manager: Stellgröße Verdichter, Werte 1/2 abgeleitet aus dem von der Regelung gemeldeten Maximum 2
+Hot water time program 05-061, write part 0 (assignment, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 0 schreiben (Zuordnung, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 1 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 1 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 2 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 2 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 3 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 3 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 4 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 4 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 5 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 5 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 6 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 6 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 7 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 7 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 8 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 8 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Hot water time program 05-061, write part 9 (day programs, write all parts 0..9 in this order): Zeitprogramm Warmwasser 05-061, Teil 9 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 0 (assignment, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 0 schreiben (Zuordnung, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Legionella protection time program 05-062, write part 1 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 1 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 2 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 2 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 3 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 3 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 4 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 4 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 5 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 5 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 6 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 6 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 7 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 7 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 8 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 8 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Legionella protection time program 05-062, write part 9 (day programs, write all parts 0..9 in this order): Zeitprogramm Legionellenschutz 05-062, Teil 9 schreiben (Tagesprogramme, alle Teile 0..9 in dieser
+  Reihenfolge schreiben)
+Circulation time program 05-064, write part 0 (assignment, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 0 schreiben (Zuordnung, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Circulation time program 05-064, write part 1 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 1 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Circulation time program 05-064, write part 2 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 2 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Circulation time program 05-064, write part 3 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 3 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Circulation time program 05-064, write part 4 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 4 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Circulation time program 05-064, write part 5 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 5 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Circulation time program 05-064, write part 6 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 6 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Circulation time program 05-064, write part 7 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 7 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Circulation time program 05-064, write part 8 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 8 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Circulation time program 05-064, write part 9 (day programs, write all parts 0..9 in this order): Zeitprogramm Zirkulation 05-064, Teil 9 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge
+  schreiben)
+Heating time program 1 03-061, write part 0 (assignment, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 0 schreiben (Zuordnung, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 1 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 1 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 2 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 2 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 3 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 3 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 4 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 4 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 5 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 5 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 6 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 6 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 7 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 7 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 8 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 8 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 1 03-061, write part 9 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 1 03-061, Teil 9 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 0 (assignment, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 0 schreiben (Zuordnung, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 1 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 1 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 2 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 2 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 3 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 3 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 4 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 4 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 5 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 5 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 6 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 6 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 7 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 7 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 8 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 8 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 2 03-062, write part 9 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 2 03-062, Teil 9 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 0 (assignment, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 0 schreiben (Zuordnung, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 1 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 1 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 2 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 2 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 3 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 3 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 4 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 4 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 5 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 5 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 6 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 6 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 7 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 7 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 8 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 8 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating time program 3 03-063, write part 9 (day programs, write all parts 0..9 in this order): Zeitprogramm Heizung 3 03-063, Teil 9 schreiben (Tagesprogramme, alle Teile 0..9 in dieser Reihenfolge schreiben)
+Heating circuit holidays 03-071 period 1 (write): Ferien Heizkreis 03-071 Zeitraum 1 (schreiben)
+Heating circuit holidays 03-071 period 2 (write): Ferien Heizkreis 03-071 Zeitraum 2 (schreiben)
+Heating circuit holidays 03-071 period 3 (write): Ferien Heizkreis 03-071 Zeitraum 3 (schreiben)
+Start: Beginn
+End: Ende
+Date as days since 31.12.1899 (1 = 01.01.1900), DAY would show it one day late: Datum als Tage seit 31.12.1899 (1 = 01.01.1900), DAY würde es einen Tag zu spät anzeigen
+Holiday period: Ferienzeitraum
+Holiday periods 1..3: Ferienzeiträume 1..3
+Minutes: Minuten
+Operating hours: Betriebsstunden
+Temperature (divisor 2) in one signed byte: Temperatur (Teiler 2) in einem Byte mit Vorzeichen
+Minutes (divisor 2) in one unsigned byte: Minuten (Teiler 2) in einem Byte ohne Vorzeichen
+Days (divisor 10) in one unsigned byte: Tage (Teiler 10) in einem Byte ohne Vorzeichen
+Temperature (divisor 2) in one unsigned byte: Temperatur (Teiler 2) in einem Byte ohne Vorzeichen
+Temperature difference (divisor 2) in one unsigned byte: Temperaturdifferenz (Teiler 2) in einem Byte ohne Vorzeichen
+Temperature difference (divisor 10) in one unsigned byte: Temperaturdifferenz (Teiler 10) in einem Byte ohne Vorzeichen
+Minutes (divisor 10) in one unsigned byte: Minuten (Teiler 10) in einem Byte ohne Vorzeichen
+Hours (divisor 2) in one unsigned byte: Stunden (Teiler 2) in einem Byte ohne Vorzeichen
+Hours (divisor 10) in one unsigned byte: Stunden (Teiler 10) in einem Byte ohne Vorzeichen
+Flow rate (divisor 10) in one unsigned byte: Durchfluss (Teiler 10) in einem Byte ohne Vorzeichen
+Gradient (divisor 10) in one unsigned byte: Gradient (Teiler 10) in einem Byte ohne Vorzeichen
+Temperature in one signed byte: Temperatur in einem Byte mit Vorzeichen
+Temperature difference (divisor 10) in one signed byte: Temperaturdifferenz (Teiler 10) in einem Byte mit Vorzeichen
