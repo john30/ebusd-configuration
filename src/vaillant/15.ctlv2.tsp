@@ -2419,6 +2419,134 @@ namespace _720 {
 
   // ##### Timers #####
 
+  // Observe extra slots even before the circuit conditions are known. Counts
+  // and slot 0 retain their conditional reads. Wait for counts before using slots.
+  @passive
+  @qq(0xf1)
+  @base(MF, 0x55, 0xa5, 0, 0)
+  model gatewayZ1Slot {
+    value: rTimeSlotWithTemp;
+  }
+
+  @inherit(gatewayZ1Slot) @ext(0, 1)
+  model Z1Timer_Monday1 {}
+  @inherit(gatewayZ1Slot) @ext(0, 2)
+  model Z1Timer_Monday2 {}
+
+  @inherit(gatewayZ1Slot) @ext(1, 1)
+  model Z1Timer_Tuesday1 {}
+  @inherit(gatewayZ1Slot) @ext(1, 2)
+  model Z1Timer_Tuesday2 {}
+
+  @inherit(gatewayZ1Slot) @ext(2, 1)
+  model Z1Timer_Wednesday1 {}
+  @inherit(gatewayZ1Slot) @ext(2, 2)
+  model Z1Timer_Wednesday2 {}
+
+  @inherit(gatewayZ1Slot) @ext(3, 1)
+  model Z1Timer_Thursday1 {}
+  @inherit(gatewayZ1Slot) @ext(3, 2)
+  model Z1Timer_Thursday2 {}
+
+  @inherit(gatewayZ1Slot) @ext(4, 1)
+  model Z1Timer_Friday1 {}
+  @inherit(gatewayZ1Slot) @ext(4, 2)
+  model Z1Timer_Friday2 {}
+
+  @inherit(gatewayZ1Slot) @ext(5, 1)
+  model Z1Timer_Saturday1 {}
+  @inherit(gatewayZ1Slot) @ext(5, 2)
+  model Z1Timer_Saturday2 {}
+
+  @inherit(gatewayZ1Slot) @ext(6, 1)
+  model Z1Timer_Sunday1 {}
+  @inherit(gatewayZ1Slot) @ext(6, 2)
+  model Z1Timer_Sunday2 {}
+
+  @passive
+  @qq(0xf1)
+  @base(MF, 0x55, 0xa5, 1, 0)
+  model gatewayZ2Slot {
+    value: rTimeSlotWithTemp;
+  }
+
+  @inherit(gatewayZ2Slot) @ext(0, 1)
+  model Z2Timer_Monday1 {}
+  @inherit(gatewayZ2Slot) @ext(0, 2)
+  model Z2Timer_Monday2 {}
+
+  @inherit(gatewayZ2Slot) @ext(1, 1)
+  model Z2Timer_Tuesday1 {}
+  @inherit(gatewayZ2Slot) @ext(1, 2)
+  model Z2Timer_Tuesday2 {}
+
+  @inherit(gatewayZ2Slot) @ext(2, 1)
+  model Z2Timer_Wednesday1 {}
+  @inherit(gatewayZ2Slot) @ext(2, 2)
+  model Z2Timer_Wednesday2 {}
+
+  @inherit(gatewayZ2Slot) @ext(3, 1)
+  model Z2Timer_Thursday1 {}
+  @inherit(gatewayZ2Slot) @ext(3, 2)
+  model Z2Timer_Thursday2 {}
+
+  @inherit(gatewayZ2Slot) @ext(4, 1)
+  model Z2Timer_Friday1 {}
+  @inherit(gatewayZ2Slot) @ext(4, 2)
+  model Z2Timer_Friday2 {}
+
+  @inherit(gatewayZ2Slot) @ext(5, 1)
+  model Z2Timer_Saturday1 {}
+  @inherit(gatewayZ2Slot) @ext(5, 2)
+  model Z2Timer_Saturday2 {}
+
+  @inherit(gatewayZ2Slot) @ext(6, 1)
+  model Z2Timer_Sunday1 {}
+  @inherit(gatewayZ2Slot) @ext(6, 2)
+  model Z2Timer_Sunday2 {}
+
+  @passive
+  @qq(0xf1)
+  @base(MF, 0x55, 0xa5, 0, 2)
+  model gatewayHwcSlot {
+    value: rTimeSlotWithoutTemp;
+  }
+
+  @inherit(gatewayHwcSlot) @ext(0, 1)
+  model HwcTimer_Monday1 {}
+  @inherit(gatewayHwcSlot) @ext(0, 2)
+  model HwcTimer_Monday2 {}
+
+  @inherit(gatewayHwcSlot) @ext(1, 1)
+  model HwcTimer_Tuesday1 {}
+  @inherit(gatewayHwcSlot) @ext(1, 2)
+  model HwcTimer_Tuesday2 {}
+
+  @inherit(gatewayHwcSlot) @ext(2, 1)
+  model HwcTimer_Wednesday1 {}
+  @inherit(gatewayHwcSlot) @ext(2, 2)
+  model HwcTimer_Wednesday2 {}
+
+  @inherit(gatewayHwcSlot) @ext(3, 1)
+  model HwcTimer_Thursday1 {}
+  @inherit(gatewayHwcSlot) @ext(3, 2)
+  model HwcTimer_Thursday2 {}
+
+  @inherit(gatewayHwcSlot) @ext(4, 1)
+  model HwcTimer_Friday1 {}
+  @inherit(gatewayHwcSlot) @ext(4, 2)
+  model HwcTimer_Friday2 {}
+
+  @inherit(gatewayHwcSlot) @ext(5, 1)
+  model HwcTimer_Saturday1 {}
+  @inherit(gatewayHwcSlot) @ext(5, 2)
+  model HwcTimer_Saturday2 {}
+
+  @inherit(gatewayHwcSlot) @ext(6, 1)
+  model HwcTimer_Sunday1 {}
+  @inherit(gatewayHwcSlot) @ext(6, 2)
+  model HwcTimer_Sunday2 {}
+
   /** default *r */
   model r_9 {}
 
