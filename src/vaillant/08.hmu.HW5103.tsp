@@ -32,6 +32,17 @@ namespace Hmu_HW5103 {
     cycles: cntstarts;
   }
 
+  /** Bit n (LSB first) indicates availability of register (group << 8) + n. */
+  @passive
+  @qq(0x71)
+  @id(MF, 0x1a, 4)
+  model RegisterAvailability {
+    @out sequence: U1L;
+    @out group: U1L;
+    echo: U1L;
+    @maxLength(13) mask: HEX;
+  }
+
   /** default *r */
   @base(MF, 0x1a, 0x5, 0xff, 0x32)
   model r_2 {
