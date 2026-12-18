@@ -64,6 +64,69 @@ namespace _720 {
     cleared: yesno;
   }
 
+  // Gateway quick actions. The requested value is in the master data.
+  @passive
+  @qq(0xf1)
+  @base(MF, 0x24, 2, 1)
+  model gatewayAction {
+    @maxLength(2) response: HEX;
+  }
+
+  @inherit(gatewayAction)
+  @ext(1, 0xff, 0xd, 0)
+  model GatewayHwcSFMode {
+    @out value: sfmodehwc;
+  }
+
+  @inherit(gatewayAction)
+  @ext(0, 0, 0xf2, 0)
+  model GatewayHolidayStartPeriod {
+    @out value: hfrom;
+  }
+
+  @inherit(gatewayAction)
+  @ext(0, 0, 0xf3, 0)
+  model GatewayHolidayEndPeriod {
+    @out value: hto;
+  }
+
+  @inherit(gatewayAction)
+  @ext(0, 0, 0xf4, 0)
+  model GatewayHolidayStartTime {
+    @out value: HTI;
+  }
+
+  @inherit(gatewayAction)
+  @ext(0, 0, 0xf5, 0)
+  model GatewayHolidayEndTime {
+    @out value: HTI;
+  }
+
+  @inherit(gatewayAction)
+  @ext(0, 0, 0xf6, 0)
+  model GatewayHolidayTemp {
+    @out value: tempv;
+  }
+
+  @inherit(gatewayAction)
+  @ext(0, 0, 0xf9, 0)
+  model GatewayVentilationBoost {
+    @out @values(Values_yesno) value: UCH;
+  }
+
+  // Requested hours can be fractional. Check zone status and end time for an active veto.
+  @inherit(gatewayAction)
+  @ext(3, 0, 0x26, 0)
+  model GatewayZ1QuickVetoDuration {
+    @out @unit("h") value: EXP;
+  }
+
+  @inherit(gatewayAction)
+  @ext(3, 1, 0x26, 0)
+  model GatewayZ2QuickVetoDuration {
+    @out @unit("h") value: EXP;
+  }
+
   /** default *r */
   @base(MF, 0x24, 0x2, 0, 0, 0)
   model r_1 {
