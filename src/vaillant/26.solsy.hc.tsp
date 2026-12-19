@@ -164,6 +164,7 @@ namespace Solsy.Hc {
   /** included parts */
   union _includes {
     Hcmode_inc,
+    Hcmode_set_inc,
     Timer_inc,
     Iotest620_inc,
     Errors_inc,

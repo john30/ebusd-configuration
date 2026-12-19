@@ -1701,6 +1701,7 @@ namespace Hmu {
   /** included parts */
   union _includes {
     Hcmode_inc,
+    Hcmode_set_inc,
     Errors_inc,
     B516_inc,
   }

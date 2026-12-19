@@ -44,7 +44,7 @@ namespace Hcmode_inc {
   model wi_1 {}
 
   /** Operation mode */
-  @inherit(uw, wi_1)
+  @inherit(uw)
   @ext(0)
   model SetMode {
     hcmode: hcmode;
@@ -139,5 +139,61 @@ namespace Hcmode_inc {
   enum Values_StatusCirPump {
     off: 0,
     on: 100,
+  }
+}
+
+/** SetMode for writing */
+namespace Hcmode_set_inc {
+  /** Operation mode */
+  @inherit(Hcmode_inc.wi_1)
+  @ext(0)
+  model SetMode {
+    hcmode: hcmode;
+    flowtempdesired: temp1;
+    hwctempdesired: temp1;
+    hwcflowtempdesired: temp0;
+
+    @maxLength(1)
+    ign: IGN;
+
+    disablehc: BI0;
+    disablehwctapping: BI1;
+    disablehwcload: BI2;
+
+    @maxLength(1)
+    ign_1: IGN;
+
+    remoteControlHcPump: BI0;
+    releaseBackup: BI1;
+    releaseCooling: BI2;
+  }
+}
+
+/** SetMode for writing to boilers */
+namespace Hcmode_setbai_inc {
+  /** Operation mode */
+  @inherit(Hcmode_inc.wi_1)
+  @ext(0)
+  model SetMode {
+    hcmode: hcmode;
+    flowtempdesired: temp1;
+    hwctempdesired: temp1;
+
+    // includes the following spare byte: "-" writes ff ff like the original controllers do,
+    // whereas 00 in the spare byte keeps some boilers at minimum modulation
+    /** temperature */
+    @unit("°C")
+    hwcflowtempdesired: UIN;
+
+    disablehc: BI0;
+    disablehwctapping: BI1;
+    disablehwcload: BI2;
+
+    @maxLength(1)
+    ign_1: IGN;
+
+    remoteControlHcPump: BI0;
+    releaseBackup: BI1;
+    releaseCooling: BI2;
   }
 }
