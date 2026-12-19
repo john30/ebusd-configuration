@@ -404,6 +404,7 @@ namespace Hmu_HW5103 {
   /** included parts */
   union _includes {
     Hcmode_inc,
+    Hcmode_set_inc,
     Errors_inc,
   }
 }

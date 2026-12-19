@@ -136,6 +136,7 @@ namespace Vr630.Hc {
   /** included parts */
   union _includes {
     Hcmode_inc,
+    Hcmode_set_inc,
     Timer_inc,
     Iotest630_inc,
     Errors_inc,

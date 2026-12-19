@@ -393,6 +393,7 @@ namespace Bai {
 
     Errors_inc,
     Hcmode_inc,
+    Hcmode_setbai_inc,
     B516_inc,
   }
 }

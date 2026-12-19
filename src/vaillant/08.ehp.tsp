@@ -888,5 +888,6 @@ namespace Ehp {
     Iotesthp_inc,
     Errors_inc,
     Hcmode_inc,
+    Hcmode_set_inc,
   }
 }
