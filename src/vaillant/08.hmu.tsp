@@ -784,12 +784,18 @@ namespace Hmu {
     energy: energy;
   }
   // additions from PR 160 for HMU;0304;8802;0010019765
-  // Test menus on VWZ. EnableTest message needs to be sent before each of the read messages work.
+  // Test menus on VWZ. The value is only returned when the request carries 03FFFF after the id, so every
+  // read sends it. The EnableTest messages send the same request and are kept for compatibility only.
 
   /** default *rs for user level "service" */
   @auth("service")
   @base(MF, 0x14, 0x5)
   model rs {
+    @out
+    @maxLength(3)
+    @constValue("03FFFF")
+    sel: HEX;
+
     @maxLength(2)
     ign: IGN;
   }
@@ -814,6 +820,14 @@ namespace Hmu {
   @ext(0x15)
   model TestEEVPosition {
     /** T.0.21 */
+    value: percent0;
+  }
+
+  /** EEV-VI position */
+  @inherit(rs)
+  @ext(0x16)
+  model TestEEVVIPosition {
+    /** T.34 on VWF */
     value: percent0;
   }
 
@@ -856,7 +870,7 @@ namespace Hmu {
   @inherit(rs)
   @ext(0x2b)
   model TestWaterThroughput {
-    /** T.0.45 */
+    /** T.0.43 */
     @unit("l/h")
     value: UIN;
   }
@@ -883,6 +897,30 @@ namespace Hmu {
   model TestBuildingPumpPower {
     /** T.0.01 */
     value: percent0;
+  }
+
+  /** circulation pump power, 255 = off */
+  @inherit(rs)
+  @ext(0x05)
+  model TestCirculationPump {
+    /** T.48 on VWF */
+    value: percent0;
+  }
+
+  /** brine pump power, 255 = off */
+  @inherit(rs)
+  @ext(0x0e)
+  model TestBrinePumpPower {
+    /** T.14 on VWF */
+    value: percent0;
+  }
+
+  /** cooling active relay */
+  @inherit(rs)
+  @ext(0x0a)
+  model TestCoolingActive {
+    /** T.49 on VWF */
+    value: onoff;
   }
 
   /** fan 1 */
@@ -965,6 +1003,17 @@ namespace Hmu {
     value: UIN;
   }
 
+  // Test menu values of brine/water heat pumps (VWF x7/4, HMU HW0403). The 03FFFF payload comes from rs.
+
+  /** alarm output */
+  @inherit(rs)
+  @ext(0x2d)
+  model TestAlarmOutput {
+    /** T.0.45 */
+    @values(Values_TestAlarmOutput)
+    value: UIN;
+  }
+
   /** air intake temperature */
   @inherit(rs)
   @ext(0x30)
@@ -973,6 +1022,36 @@ namespace Hmu {
     @unit("°C")
     @divisor(10)
     value: SIN;
+  }
+
+  /** brine inlet temperature */
+  @inherit(rs)
+  @ext(0x31)
+  model TestBrineTempIn {
+    /** T.97 on VWF */
+    @unit("°C")
+    @divisor(10)
+    value: SIN;
+  }
+
+  /** brine outlet temperature */
+  @inherit(rs)
+  @ext(0x32)
+  model TestBrineTempOut {
+    /** T.98 on VWF */
+    @unit("°C")
+    @divisor(10)
+    value: SIN;
+  }
+
+  /** brine pressure */
+  @inherit(rs)
+  @ext(0x33)
+  model TestBrinePressure {
+    /** T.101 on VWF */
+    @unit("bar")
+    @divisor(10)
+    value: UIN;
   }
 
   /** EEV outlet temperature */
@@ -1097,6 +1176,45 @@ namespace Hmu {
     @unit("K")
     @divisor(10)
     value: SIN;
+  }
+
+  /** EEV-VI inlet temperature */
+  @inherit(rs)
+  @ext(0x6e)
+  model TestEEVVIInletTemp {
+    /** T.123 on VWF */
+    @unit("°C")
+    @divisor(10)
+    value: SIN;
+  }
+
+  /** EEV-VI outlet temperature */
+  @inherit(rs)
+  @ext(0x6f)
+  model TestEEVVIOutletTemp {
+    /** T.124 on VWF */
+    @unit("°C")
+    @divisor(10)
+    value: SIN;
+  }
+
+  /** cooling flow temperature */
+  @inherit(rs)
+  @ext(0x70)
+  model TestCoolingFlowTemp {
+    /** T.80 on VWF */
+    @unit("°C")
+    @divisor(10)
+    value: SIN;
+  }
+
+  /** priority switch valve cooling */
+  @inherit(rs)
+  @ext(0x78)
+  model TestPrioritySwitchingValveCooling {
+    /** T.03 on VWF */
+    @values(Values_TestPrioritySwitchingValveCooling)
+    value: UIN;
   }
 
   /** temperature switch compressor outlet */
@@ -1646,6 +1764,16 @@ namespace Hmu {
   enum Values_TestTempSwitchCompressorOutlet {
     open: 0,
     close: 1,
+  }
+
+  enum Values_TestPrioritySwitchingValveCooling {
+    heat: 0,
+    cooling: 1,
+  }
+
+  enum Values_TestAlarmOutput {
+    no_alarm: 0,
+    alarm: 1,
   }
 
   enum Values_TestLockoutContactS20 {
