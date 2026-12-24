@@ -81,6 +81,56 @@ namespace Excellent {
     value: UIR;
   }
 
+  /** Fan modeAlternative release */
+  @write
+  @id(MF, 0xcb, 1, 0, 0xff, 0xff)
+  model SetFanModeAltRelease {}
+
+  /** Fan mode demand */
+  @write
+  @id(MF, 0xa3, 1)
+  model SetFanModeDemand {
+    /** Worked on an Excellent 400 where the other two fan mode messages had no effect; did not work on Sky300 */
+    @values(Values_SetFanModeAlt)
+    value: UCH;
+
+    @maxLength(2)
+    ign: IGN;
+  }
+
+  /** Flow demand */
+  @write
+  @id(MF, 0xa3, 0x2, 0)
+  model SetFlowDemand {
+    /** Requested air flow (min 50) - repeat about every 30 s */
+    value: speed;
+  }
+
+  /** Control type */
+  @write
+  @id(MF, 0xa2)
+  model SetControlType {
+    /** CAUTION: changes how the whole unit is controlled and the air flow can change at once. Read ControlStatus first and note the type to be able to go back. Tested only on Excellent 400 */
+    @values(Values_SetControlType)
+    value: UCH;
+  }
+
+  /** Control status */
+  @id(MF, 0xca, 1)
+  model ControlStatus {
+    @values(Values_ControlStatus)
+    type: UCH;
+
+    /** fan mode step */
+    step: UCH;
+
+    flow: speed;
+
+    /** Not decoded yet */
+    @maxLength(2)
+    rest: HEX;
+  }
+
   /** default *r */
   @base(MF, 0x50)
   model r_1 {}
@@ -1368,6 +1418,17 @@ namespace Excellent {
     Reduced: 1,
     Normal: 2,
     High: 3,
+  }
+
+  enum Values_SetControlType {
+    Standard: 0,
+    CO2: 2,
+  }
+
+  enum Values_ControlStatus {
+    Standard: 0,
+    TimeProgram: 1,
+    CO2: 2,
   }
 
   enum Values_FanMode {
