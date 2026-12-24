@@ -540,9 +540,9 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x4)
   model BypassTemp {
-    @minValue(150)
-    @maxValue(350)
-    @step(5)
+    @minValue(15)
+    @maxValue(35)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:150] */
@@ -563,8 +563,8 @@ namespace Excellent {
   @ext(0x30)
   model BypassTempHyst {
     @minValue(0)
-    @maxValue(50)
-    @step(5)
+    @maxValue(5)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:0] */
@@ -665,9 +665,9 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0xb)
   model PostheaterTemp {
-    @minValue(150)
-    @maxValue(300)
-    @step(5)
+    @minValue(15)
+    @maxValue(30)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:150] */
@@ -701,8 +701,8 @@ namespace Excellent {
   @ext(0xd)
   model Input1VMin {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     voltage: voltage;
 
     /** [min:0] */
@@ -723,8 +723,8 @@ namespace Excellent {
   @ext(0xe)
   model Input1VMax {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     voltage: voltage;
 
     /** [min:0] */
@@ -797,8 +797,8 @@ namespace Excellent {
   @ext(0x13)
   model Input2VMin {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     voltage: voltage;
 
     /** [min:0] */
@@ -819,8 +819,8 @@ namespace Excellent {
   @ext(0x14)
   model Input2VMax {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     voltage: voltage;
 
     /** [min:0] */
@@ -893,8 +893,8 @@ namespace Excellent {
   @ext(0x19)
   model EWTTempMin {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:0] */
@@ -914,9 +914,9 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x1a)
   model EWTTempMax {
-    @minValue(150)
-    @maxValue(400)
-    @step(5)
+    @minValue(15)
+    @maxValue(40)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:150] */
