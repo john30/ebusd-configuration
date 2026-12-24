@@ -503,8 +503,8 @@ namespace Excellent {
   @ext(0x21)
   model FlowMode0 {
     @minValue(0)
-    @maxValue(50)
-    @step(50)
+    @maxValue(600)
+    @step(5)
     speed: speed;
 
     /** [min:0] */
@@ -524,8 +524,8 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(1)
   model FlowMode1 {
-    @minValue(50)
-    @maxValue(400)
+    @minValue(30)
+    @maxValue(600)
     @step(5)
     speed: speed;
 
@@ -546,8 +546,8 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x2)
   model FlowMode2 {
-    @minValue(50)
-    @maxValue(400)
+    @minValue(30)
+    @maxValue(600)
     @step(5)
     speed: speed;
 
@@ -568,8 +568,8 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x3)
   model FlowMode3 {
-    @minValue(50)
-    @maxValue(400)
+    @minValue(30)
+    @maxValue(600)
     @step(5)
     speed: speed;
 
@@ -590,7 +590,7 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x4)
   model BypassTemp {
-    @minValue(15)
+    @minValue(10)
     @maxValue(35)
     @step(0.5)
     temp10: temp10;
@@ -674,7 +674,7 @@ namespace Excellent {
   @ext(0x9)
   model UnbalanceFlow {
     @minValue(-100)
-    @maxValue(100)
+    @maxValue(200)
     speed: sspeed;
 
     /** [min:-100] */
@@ -695,7 +695,7 @@ namespace Excellent {
   @ext(0xa)
   model ExtraHeaterType {
     @minValue(0)
-    @maxValue(2)
+    @maxValue(4)
     uir: UIR;
 
     /** [min:0] */
@@ -1336,7 +1336,6 @@ namespace Excellent {
   model ModbusInterface {
     @minValue(0)
     @maxValue(3)
-    @step(2)
     uir: UIR;
 
     /** [min:0] */
