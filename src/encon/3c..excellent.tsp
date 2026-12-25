@@ -51,16 +51,59 @@ namespace Excellent {
   @write
   @id(MF, 0x91)
   model ResetNotifications {
-    /** NoResetRequested is a dummy message doing nothing. It might be useful for integration in MQTT and HA automation. ErrorsAndFilter seems not working for me - but is specified. */
+    /** Resets the error list or the filter warning of this device. NoResetRequested does nothing and can be the idle state of a select in Home Assistant. */
     @values(Values_ResetNotifications)
-    value: UIR;
+    value: U3R;
   }
 
   /** Error_History */
-  @id(MF, 0x90)
+  @id(MF, 0x90, 0)
   model RequestErrorList {
-    @maxLength(18)
-    value: HEX;
+    /** the list is valid */
+    valid: BI0;
+
+    /** filter warning */
+    filterwarning: BI2;
+
+    /** number of slave devices */
+    slaves: UCH;
+
+    /** the device the list is of (0 = this device) */
+    device: UCH;
+
+    /** error code 1 (0 = none) */
+    error1: UCH;
+
+    /** error code 2 (0 = none) */
+    error2: UCH;
+
+    /** error code 3 (0 = none) */
+    error3: UCH;
+
+    /** error code 4 (0 = none) */
+    error4: UCH;
+
+    /** error code 5 (0 = none) */
+    error5: UCH;
+
+    /** error code 6 (0 = none) */
+    error6: UCH;
+
+    /** error code 7 (0 = none) */
+    error7: UCH;
+
+    /** error code 8 (0 = none) */
+    error8: UCH;
+
+    /** error code 9 (0 = none) */
+    error9: UCH;
+
+    /** error code 10 (0 = none) */
+    error10: UCH;
+
+    /** one status of four bits per error code, the low four bits of each byte first: 2 = active, 3 = active and blocking */
+    @maxLength(5)
+    status: HEX;
   }
 
   /** Fan mode */
@@ -1399,10 +1442,10 @@ namespace Excellent {
   }
 
   enum Values_ResetNotifications {
-    Errors: 0x0100,
-    Filter: 0x0001,
-    ErrorsAndFilter: 0x0101,
-    NoResetRequested: 0x0000,
+    Errors: 0x000001,
+    Filter: 0x000100,
+    ErrorsAndFilter: 0x000101,
+    NoResetRequested: 0x000000,
   }
 
   enum Values_SetFanMode {
