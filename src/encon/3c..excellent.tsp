@@ -145,7 +145,7 @@ namespace Excellent {
   @write
   @id(MF, 0xa3, 0x2, 0)
   model SetFlowDemand {
-    /** Requested air flow (min 50) - repeat about every 30 s */
+    /** Requested air flow (min 50) - repeat about every 30 s. A Sky300 follows it only in control type Demand */
     value: speed;
   }
 
@@ -153,7 +153,7 @@ namespace Excellent {
   @write
   @id(MF, 0xa2)
   model SetControlType {
-    /** CAUTION: changes how the whole unit is controlled and the air flow can change at once. Read ControlStatus first and note the type to be able to go back. Tested only on Excellent 400 */
+    /** CAUTION: changes how the whole unit is controlled and the air flow can change at once. Read ControlStatus first and note the type to be able to go back. In Demand the unit follows SetFlowDemand. Tested on Excellent 400 (Standard and CO2) and Sky300 (Standard and Demand), frost protection in Demand is untested */
     @values(Values_SetControlType)
     value: UCH;
   }
@@ -1465,12 +1465,14 @@ namespace Excellent {
   enum Values_SetControlType {
     Standard: 0,
     CO2: 2,
+    Demand: 3,
   }
 
   enum Values_ControlStatus {
     Standard: 0,
     TimeProgram: 1,
     CO2: 2,
+    Demand: 3,
   }
 
   enum Values_FanMode {
