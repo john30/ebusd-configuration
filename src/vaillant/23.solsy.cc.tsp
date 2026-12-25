@@ -4,6 +4,7 @@ import "./hwcmode_inc.tsp";
 import "./timer_inc.tsp";
 import "./iotest620_inc.tsp";
 import "./errors_inc.tsp";
+import "./solsyshared_inc.tsp";
 using Ebus;
 using Ebus.Num;
 using Ebus.Dtm;
@@ -53,5 +54,6 @@ namespace Solsy.Cc {
     Timer_inc,
     Iotest620_inc,
     Errors_inc,
+    Solsyshared_inc,
   }
 }
