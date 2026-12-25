@@ -51,16 +51,59 @@ namespace Excellent {
   @write
   @id(MF, 0x91)
   model ResetNotifications {
-    /** NoResetRequested is a dummy message doing nothing. It might be useful for integration in MQTT and HA automation. ErrorsAndFilter seems not working for me - but is specified. */
+    /** Resets the error list or the filter warning of this device. NoResetRequested does nothing and can be the idle state of a select in Home Assistant. */
     @values(Values_ResetNotifications)
-    value: UIR;
+    value: U3R;
   }
 
   /** Error_History */
-  @id(MF, 0x90)
+  @id(MF, 0x90, 0)
   model RequestErrorList {
-    @maxLength(18)
-    value: HEX;
+    /** the list is valid */
+    valid: BI0;
+
+    /** filter warning */
+    filterwarning: BI2;
+
+    /** number of slave devices */
+    slaves: UCH;
+
+    /** the device the list is of (0 = this device) */
+    device: UCH;
+
+    /** error code 1 (0 = none) */
+    error1: UCH;
+
+    /** error code 2 (0 = none) */
+    error2: UCH;
+
+    /** error code 3 (0 = none) */
+    error3: UCH;
+
+    /** error code 4 (0 = none) */
+    error4: UCH;
+
+    /** error code 5 (0 = none) */
+    error5: UCH;
+
+    /** error code 6 (0 = none) */
+    error6: UCH;
+
+    /** error code 7 (0 = none) */
+    error7: UCH;
+
+    /** error code 8 (0 = none) */
+    error8: UCH;
+
+    /** error code 9 (0 = none) */
+    error9: UCH;
+
+    /** error code 10 (0 = none) */
+    error10: UCH;
+
+    /** one status of four bits per error code, the low four bits of each byte first: 2 = active, 3 = active and blocking */
+    @maxLength(5)
+    status: HEX;
   }
 
   /** Fan mode */
@@ -79,6 +122,56 @@ namespace Excellent {
     /** Does not reset after one minute with Sky300 with latest SW; this message is sent by Brink AirControl wall panel */
     @values(Values_SetFanModeAlt)
     value: UIR;
+  }
+
+  /** Fan modeAlternative release */
+  @write
+  @id(MF, 0xcb, 1, 0, 0xff, 0xff)
+  model SetFanModeAltRelease {}
+
+  /** Fan mode demand */
+  @write
+  @id(MF, 0xa3, 1)
+  model SetFanModeDemand {
+    /** Worked on an Excellent 400 where the other two fan mode messages had no effect; did not work on Sky300 */
+    @values(Values_SetFanModeAlt)
+    value: UCH;
+
+    @maxLength(2)
+    ign: IGN;
+  }
+
+  /** Flow demand */
+  @write
+  @id(MF, 0xa3, 0x2, 0)
+  model SetFlowDemand {
+    /** Requested air flow (min 50) - repeat about every 30 s. A Sky300 follows it only in control type Demand */
+    value: speed;
+  }
+
+  /** Control type */
+  @write
+  @id(MF, 0xa2)
+  model SetControlType {
+    /** CAUTION: changes how the whole unit is controlled and the air flow can change at once. Read ControlStatus first and note the type to be able to go back. In Demand the unit follows SetFlowDemand. Tested on Excellent 400 (Standard and CO2) and Sky300 (Standard and Demand), frost protection in Demand is untested */
+    @values(Values_SetControlType)
+    value: UCH;
+  }
+
+  /** Control status */
+  @id(MF, 0xca, 1)
+  model ControlStatus {
+    @values(Values_ControlStatus)
+    type: UCH;
+
+    /** fan mode step */
+    step: UCH;
+
+    flow: speed;
+
+    /** Not decoded yet */
+    @maxLength(2)
+    rest: HEX;
   }
 
   /** default *r */
@@ -359,7 +452,7 @@ namespace Excellent {
   model PressureInlet {
     @unit("Pa")
     @divisor(10)
-    value: UIR;
+    value: SIR;
   }
 
   /** Actual exhaust pressure */
@@ -368,7 +461,7 @@ namespace Excellent {
   model PressureExhaust {
     @unit("Pa")
     @divisor(10)
-    value: UIR;
+    value: SIR;
   }
 
   /** EBus SyncGen Errors */
@@ -453,8 +546,8 @@ namespace Excellent {
   @ext(0x21)
   model FlowMode0 {
     @minValue(0)
-    @maxValue(50)
-    @step(50)
+    @maxValue(600)
+    @step(5)
     speed: speed;
 
     /** [min:0] */
@@ -474,8 +567,8 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(1)
   model FlowMode1 {
-    @minValue(50)
-    @maxValue(400)
+    @minValue(30)
+    @maxValue(600)
     @step(5)
     speed: speed;
 
@@ -496,8 +589,8 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x2)
   model FlowMode2 {
-    @minValue(50)
-    @maxValue(400)
+    @minValue(30)
+    @maxValue(600)
     @step(5)
     speed: speed;
 
@@ -518,8 +611,8 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x3)
   model FlowMode3 {
-    @minValue(50)
-    @maxValue(400)
+    @minValue(30)
+    @maxValue(600)
     @step(5)
     speed: speed;
 
@@ -540,9 +633,9 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x4)
   model BypassTemp {
-    @minValue(150)
-    @maxValue(350)
-    @step(5)
+    @minValue(10)
+    @maxValue(35)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:150] */
@@ -563,8 +656,8 @@ namespace Excellent {
   @ext(0x30)
   model BypassTempHyst {
     @minValue(0)
-    @maxValue(50)
-    @step(5)
+    @maxValue(5)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:0] */
@@ -624,7 +717,7 @@ namespace Excellent {
   @ext(0x9)
   model UnbalanceFlow {
     @minValue(-100)
-    @maxValue(100)
+    @maxValue(200)
     speed: sspeed;
 
     /** [min:-100] */
@@ -645,7 +738,7 @@ namespace Excellent {
   @ext(0xa)
   model ExtraHeaterType {
     @minValue(0)
-    @maxValue(2)
+    @maxValue(4)
     uir: UIR;
 
     /** [min:0] */
@@ -665,9 +758,9 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0xb)
   model PostheaterTemp {
-    @minValue(150)
-    @maxValue(300)
-    @step(5)
+    @minValue(15)
+    @maxValue(30)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:150] */
@@ -701,8 +794,8 @@ namespace Excellent {
   @ext(0xd)
   model Input1VMin {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     voltage: voltage;
 
     /** [min:0] */
@@ -723,8 +816,8 @@ namespace Excellent {
   @ext(0xe)
   model Input1VMax {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     voltage: voltage;
 
     /** [min:0] */
@@ -797,8 +890,8 @@ namespace Excellent {
   @ext(0x13)
   model Input2VMin {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     voltage: voltage;
 
     /** [min:0] */
@@ -819,8 +912,8 @@ namespace Excellent {
   @ext(0x14)
   model Input2VMax {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     voltage: voltage;
 
     /** [min:0] */
@@ -893,8 +986,8 @@ namespace Excellent {
   @ext(0x19)
   model EWTTempMin {
     @minValue(0)
-    @maxValue(100)
-    @step(5)
+    @maxValue(10)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:0] */
@@ -914,9 +1007,9 @@ namespace Excellent {
   @inherit(r_3, w_1)
   @ext(0x1a)
   model EWTTempMax {
-    @minValue(150)
-    @maxValue(400)
-    @step(5)
+    @minValue(15)
+    @maxValue(40)
+    @step(0.5)
     temp10: temp10;
 
     /** [min:150] */
@@ -1286,7 +1379,6 @@ namespace Excellent {
   model ModbusInterface {
     @minValue(0)
     @maxValue(3)
-    @step(2)
     uir: UIR;
 
     /** [min:0] */
@@ -1350,10 +1442,10 @@ namespace Excellent {
   }
 
   enum Values_ResetNotifications {
-    Errors: 0x0100,
-    Filter: 0x0001,
-    ErrorsAndFilter: 0x0101,
-    NoResetRequested: 0x0000,
+    Errors: 0x000001,
+    Filter: 0x000100,
+    ErrorsAndFilter: 0x000101,
+    NoResetRequested: 0x000000,
   }
 
   enum Values_SetFanMode {
@@ -1368,6 +1460,19 @@ namespace Excellent {
     Reduced: 1,
     Normal: 2,
     High: 3,
+  }
+
+  enum Values_SetControlType {
+    Standard: 0,
+    CO2: 2,
+    Demand: 3,
+  }
+
+  enum Values_ControlStatus {
+    Standard: 0,
+    TimeProgram: 1,
+    CO2: 2,
+    Demand: 3,
   }
 
   enum Values_FanMode {
@@ -1421,6 +1526,7 @@ namespace Excellent {
     DefrostWait: 2,
     Preheater: 3,
     Preheater_1: 18,
+    Error_1: 4,
     Error: 255,
     VeluHeater: 5,
     VeluFanCtrl: 6,
