@@ -452,7 +452,7 @@ namespace Excellent {
   model PressureInlet {
     @unit("Pa")
     @divisor(10)
-    value: UIR;
+    value: SIR;
   }
 
   /** Actual exhaust pressure */
@@ -461,7 +461,7 @@ namespace Excellent {
   model PressureExhaust {
     @unit("Pa")
     @divisor(10)
-    value: UIR;
+    value: SIR;
   }
 
   /** EBus SyncGen Errors */
@@ -1524,6 +1524,7 @@ namespace Excellent {
     DefrostWait: 2,
     Preheater: 3,
     Preheater_1: 18,
+    Error_1: 4,
     Error: 255,
     VeluHeater: 5,
     VeluFanCtrl: 6,
