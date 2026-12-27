@@ -311,7 +311,7 @@ namespace Vwzio_HW0504 {
   @inherit(r_rundata, u_rundata)
   @ext(0xc0, 0x0b)
   model RunStatsAuxHeaterSwitches {
-    value: UIN;
+    value: ULG;
   }
 
   /** DHW 3-way valve switches (Vaillant data export: DHW_TWV_Commutations) */

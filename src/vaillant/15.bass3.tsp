@@ -806,7 +806,6 @@ namespace Bass3 {
   @inherit(r_raw_c0, u_raw_c0)
   @ext(0x04, 0x00)
   model Unknown04 {
-    @maxLength(4)
     data: HEX;
   }
 
@@ -1692,11 +1691,11 @@ namespace Bass3 {
     /** Status */
     status: UCH;
 
-    /** time */
-    time: VTM;
+    /** BCD minutes, hours */
+    time: BTM;
 
-    /** date */
-    date: HDA3;
+    /** BCD day, month, year */
+    date: BDA3;
 
     /** error number */
     error: UIN;
@@ -7308,6 +7307,8 @@ namespace Bass3 {
     dryer: 1,
     zone: 2,
     legiopump: 3,
+    not_connected: 4,
+    cool: 5,
   }
 
   enum Values_MultiInputSetting_value {

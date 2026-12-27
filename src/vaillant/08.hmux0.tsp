@@ -468,18 +468,18 @@ namespace Hmux0 {
   @ext(0xb8, 0x0b)
   model RunStatsHMUHours {
     @unit("h")
-    value: UIN;
+    value: ULG;
   }
 
   @inherit(r_rundata, u_rundata)
   @ext(0xb9, 0x0b)
   model RunStatsHcHours {
     @unit("h")
-    value: UIN;
+    value: ULG;
   }
 
   /** cooling operating hours (Vaillant data export: ApplianceOperatingHoursCooling) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xbb, 0x0b)
   model RunStatsCoolingHours {
     @unit("h")
@@ -491,7 +491,7 @@ namespace Hmux0 {
   @ext(0xbc, 0x0b)
   model RunStatsHwcHours {
     @unit("h")
-    value: UIN;
+    value: ULG;
   }
 
   /** switching operations of the auxiliary heater (display D.074) */
@@ -499,7 +499,7 @@ namespace Hmux0 {
   @inherit(r_rundata, u_rundata)
   @ext(0xc0, 0x0b)
   model RunStatsAuxHeaterSwitches {
-    value: UIN;
+    value: ULG;
   }
 
   /** DHW 3-way valve switches (Vaillant data export: DHW_TWV_Commutations) */
@@ -513,21 +513,21 @@ namespace Hmux0 {
   @ext(0xc2, 0x0b)
   model RunStatsCompressorHours {
     @unit("h")
-    value: UIN;
+    value: ULG;
   }
 
   /** start count */
   @inherit(r_rundata, u_rundata)
   @ext(0xc3, 0x0b)
   model RunStatsCompressorStarts {
-    value: UIN;
+    value: ULG;
   }
 
   @inherit(r_rundata, u_rundata)
   @ext(0xc4, 0x0b)
   model RunStatsBuildingPumpHours {
     @unit("h")
-    value: UIN;
+    value: ULG;
   }
 
   @inherit(r_rundata, u_rundata)
@@ -541,7 +541,7 @@ namespace Hmux0 {
   @inherit(r_rundata, u_rundata)
   @ext(0xc5, 0x0b)
   model RunStatsBuildingCPumpStarts {
-    value: UIN;
+    value: ULG;
   }
 
   /** 4-way reversing valve operating hours (Vaillant data export: FourWayValveOperatingHours; tracks defrost + active cooling) */
@@ -549,42 +549,42 @@ namespace Hmux0 {
   @ext(0xc8, 0x0b)
   model RunStats4PortValveHours {
     @unit("h")
-    value: UIN;
+    value: ULG;
   }
 
   /** 4-way reversing valve switches (Vaillant data export: FourWayValveCommutations; tracks defrost + active cooling) */
   @inherit(r_rundata, u_rundata)
   @ext(0xc9, 0x0b)
   model RunStats4PortValveSwitches {
-    value: UIN;
+    value: ULG;
   }
 
   @inherit(r_rundata, u_rundata)
   @ext(0xd7, 0x0b)
   model RunStatsFan1Hours {
     @unit("h")
-    value: UIN;
+    value: ULG;
   }
 
   /** start count */
   @inherit(r_rundata, u_rundata)
   @ext(0xd8, 0x0b)
   model RunStatsFan1Starts {
-    value: UIN;
+    value: ULG;
   }
 
   @inherit(r_rundata, u_rundata)
   @ext(0xd9, 0x0b)
   model RunStatsFan2Hours {
     @unit("h")
-    value: UIN;
+    value: ULG;
   }
 
   /** start count */
   @inherit(r_rundata, u_rundata)
   @ext(0xda, 0x0b)
   model RunStatsFan2Starts {
-    value: UIN;
+    value: ULG;
   }
 
   /** outdoor air inlet temperature */
@@ -627,7 +627,7 @@ namespace Hmux0 {
   }
 
   /** compressor safety relay hours (Vaillant data export: HP_CompressorSafetyRelayOperatingHours) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xe5, 0x0b)
   model RunStatsCompressorSafetyRelayHours {
     @unit("h")
@@ -635,7 +635,7 @@ namespace Hmux0 {
   }
 
   /** compressor safety relay switches (Vaillant data export: HP_CompressorSafetyRelayCommutations) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xe6, 0x0b)
   model RunStatsCompressorSafetyRelaySwitches {
     value: ULG;
@@ -912,25 +912,32 @@ namespace Hmux0 {
     heat_immersion_heater_blocked: 142,
     hwc_immersion_heater_shutdown: 151,
     hwc_immersion_heater_blocked: 152,
+    utility_supply_lockout: 173,
+    external_power_limitation_active: 176,
     air_purging_program_active: 202,
+    actuator_test_active: 203,
+    system_controller_connection_lost: 212,
     compressor_oil_heating_active: 240,
     fan1_blocked: 252,
     fan1_airinlet_too_high: 255,
     fan1_airinlet_too_low: 256,
     fan2_blocked: 260,
     building_circuit_head_limit_active: 272,
+    building_circuit_flow_temp_too_low: 273,
     building_circuit_flow_too_low: 275,
+    building_circuit_lockout_contact_open: 276,
     building_circuit_pump_fault: 277,
     frequency_converter_fault_compressor: 280,
     frequency_converter_fault_mains_voltage: 281,
     frequency_converter_fault_overheating: 282,
     deicing_time_too_long: 283,
     deicing_flow_temp_too_low: 284,
-    compressor_outlet_temp_too_high: 285,
+    compressor_outlet_temp_too_low: 285,
     hot_gas_temp_switch_open: 286,
     fan1_wind: 287,
     fan2_wind: 288,
-    current_limt_active: 289,
+    current_limit_active: 289,
+    compressor_start_delay_active: 290,
     high_pressure_switch_open: 302,
     compressor_outlet_temp_too_high_1: 303,
     evaporation_temp_too_low: 304,
@@ -1158,7 +1165,7 @@ namespace Hmux0 {
   }
 
   /** inverter input current limit (Vaillant data export: Inv_InputCurrentLimit; confirmed EXP in A: 23.5 A active / 0.0 A standby on 15 kW unit, 15.0 A on 7.5 kW; Vaillant export decodes only the first byte) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0x7c, 0x08)
   model RunDataInverterCurrentLimit {
     @unit("A")
@@ -1166,7 +1173,7 @@ namespace Hmux0 {
   }
 
   /** superheat target (Vaillant data export: RefrigerantCircuitTargetSuperheating) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xd6, 0x10)
   model RunDataSuperheatTarget {
     @unit("K")
@@ -1175,7 +1182,7 @@ namespace Hmux0 {
   }
 
   /** SCOP heating, current month (Vaillant data export: ScopCurrentMonthCentralHeating) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xf4, 0x0a)
   model RunDataScopHcMonth {
     @divisor(10)
@@ -1183,7 +1190,7 @@ namespace Hmux0 {
   }
 
   /** SCOP heating, total (Vaillant data export: ScopTotalCentralHeating) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xf6, 0x0a)
   model RunDataScopHcTotal {
     @divisor(10)
@@ -1191,7 +1198,7 @@ namespace Hmux0 {
   }
 
   /** SCOP domestic hot water, current month (Vaillant data export: ScopCurrentMonthDomesticHotWater) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xf8, 0x0a)
   model RunDataScopHwcMonth {
     @divisor(10)
@@ -1199,7 +1206,7 @@ namespace Hmux0 {
   }
 
   /** SCOP domestic hot water, total (Vaillant data export: ScopTotalDomesticHotWater) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xfa, 0x0a)
   model RunDataScopHwcTotal {
     @divisor(10)
@@ -1290,7 +1297,7 @@ namespace Hmux0 {
   }
 
   /** building circuit water pressure (1/64 bar, follows the controller water pressure) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0x3b, 0x0b)
   model RunDataWaterPressure {
     @unit("bar")
@@ -1512,7 +1519,7 @@ namespace Hmux0 {
   // aroTHERM plus VWL 75/8.1 A, HMUX0 SW 0405, 2026-11-26).
 
   /** four way valve status, observed on during the core defrost phase (Vaillant data export: FourWayValve) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0x19, 0x0a)
   model RunDataFourWayValve {
     @values(Values_OnOff)
@@ -1584,7 +1591,7 @@ namespace Hmux0 {
   }
 
   /** DHW operation mode at the indoor unit (Vaillant data export: DomesticHotWaterOperationMode; same value as D.268) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0x77, 0x0b)
   model RunDataHwcOperationMode {
     @values(Values_DcodeHwcMode)
@@ -1600,7 +1607,7 @@ namespace Hmux0 {
   }
 
   /** refrigerant high pressure switch, 1 = closed (Vaillant data export: RefrigerantCircuitHighPressureSwitch) */
-  @inherit(u_rundata)
+  @inherit(r_rundata, u_rundata)
   @ext(0xf7, 0x09)
   model RunDataHighPressureSwitch {
     value: UCH;
