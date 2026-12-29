@@ -4,6 +4,8 @@ import "./hwcmode_inc.tsp";
 import "./timer_inc.tsp";
 import "./iotest620_inc.tsp";
 import "./errors_inc.tsp";
+import "./solsyshared_inc.tsp";
+import "./solsyhwcload_inc.tsp";
 using Ebus;
 using Ebus.Num;
 using Ebus.Dtm;
@@ -121,11 +123,20 @@ namespace Solsy.Hwc {
   @ext(0x3f, 0)
   model TeleswitchOperatingMode2 is Register<mcmode>;
 
+  /** storage loading time window currently open */
+  @inherit(rm)
+  @ext(0x17)
+  model TimeWindowActive {
+    value: onoff;
+  }
+
   /** included parts */
   union _includes {
     Hwcmode_inc,
     Timer_inc,
     Iotest620_inc,
     Errors_inc,
+    Solsyshared_inc,
+    Solsyhwcload_inc,
   }
 }

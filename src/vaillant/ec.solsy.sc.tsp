@@ -2,6 +2,8 @@ import "@ebusd/ebus-typespec";
 import "./_templates.tsp";
 import "./iotest620_inc.tsp";
 import "./errors_inc.tsp";
+import "./solsyshared_inc.tsp";
+import "./solsyhwcload_inc.tsp";
 using Ebus;
 using Ebus.Num;
 using Ebus.Dtm;
@@ -237,9 +239,42 @@ namespace Solsy.Sc {
     _2_1: 4,
   }
 
+  /** Solar status: collector temperature/protection/heat source/storage level/yield quality */
+  @inherit(rm)
+  @ext(0x21)
+  model Status21 {
+    /** collector temperature */
+    temp: temp0;
+
+    /** solar circuit protection active */
+    solprotection: onoff;
+
+    /** bit field: 1=solar pump running, 2=boiler loading the storage, 4=heating support valve (MA) open */
+    heatsource: heatsource;
+
+    /** storage temperature relative to the maximum loading temperature */
+    @unit("%") storagelevel: UCH;
+
+    /** yield quality from the temperature difference between collector and storage */
+    @unit("%") yieldquality: UCH;
+  }
+
+  @values(Values_heatsource)
+  scalar heatsource extends UCH;
+
+  enum Values_heatsource {
+    off: 0,
+    solar: 1,
+    boiler: 2,
+    heatingsupport: 4,
+    solar_heatingsupport: 5,
+  }
+
   /** included parts */
   union _includes {
     Iotest620_inc,
     Errors_inc,
+    Solsyshared_inc,
+    Solsyhwcload_inc,
   }
 }

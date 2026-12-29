@@ -4,6 +4,8 @@ import "./hcmode_inc.tsp";
 import "./timer_inc.tsp";
 import "./iotest620_inc.tsp";
 import "./errors_inc.tsp";
+import "./solsyshared_inc.tsp";
+import "./solsyhwcload_inc.tsp";
 using Ebus;
 using Ebus.Num;
 using Ebus.Dtm;
@@ -161,11 +163,37 @@ namespace Solsy.Hc {
     model HcMaxPreHeating is Register<hours>;
   }
 
+  /** Operation mode */
+  @inherit(rm)
+  @ext(0x1)
+  model Mode {
+    tempdesired: temp0;
+    mcmode: mcmode;
+    days: days;
+    temp: temp0;
+    mcmode_1: mcmode;
+    mctype: mctype7;
+    @maxLength(1) ign: IGN;
+    daynight: daynight;
+  }
+
+  /** Status flow desired/current */
+  @inherit(rm)
+  @ext(0xd)
+  model Status0d {
+    flowtempdesired: temp0;
+    onoff: onoff;
+    flowtemp: temp;
+    tempdesired: temp0;
+  }
+
   /** included parts */
   union _includes {
     Hcmode_inc,
     Timer_inc,
     Iotest620_inc,
     Errors_inc,
+    Solsyshared_inc,
+    Solsyhwcload_inc,
   }
 }

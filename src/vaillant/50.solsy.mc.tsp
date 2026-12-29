@@ -4,6 +4,8 @@ import "./mcmode_inc.tsp";
 import "./timer_inc.tsp";
 import "./iotest620_inc.tsp";
 import "./errors_inc.tsp";
+import "./solsyshared_inc.tsp";
+import "./solsyhwcload_inc.tsp";
 import "./roomtempoffset_inc.tsp";
 import "./quick_inc.tsp";
 using Ebus;
@@ -162,6 +164,8 @@ namespace Solsy.Mc {
     Timer_inc,
     Iotest620_inc,
     Errors_inc,
+    Solsyshared_inc,
+    Solsyhwcload_inc,
     Roomtempoffset_inc,
     Quick_inc,
   }
