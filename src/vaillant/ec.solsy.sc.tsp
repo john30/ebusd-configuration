@@ -249,7 +249,7 @@ namespace Solsy.Sc {
     /** solar circuit protection active */
     solprotection: onoff;
 
-    /** source currently loading the storage */
+    /** bit field: 1=solar pump running, 2=boiler loading the storage, 4=heating support valve (MA) open */
     heatsource: heatsource;
 
     /** storage temperature relative to the maximum loading temperature */
@@ -266,6 +266,8 @@ namespace Solsy.Sc {
     off: 0,
     solar: 1,
     boiler: 2,
+    heatingsupport: 4,
+    solar_heatingsupport: 5,
   }
 
   /** included parts */
