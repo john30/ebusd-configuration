@@ -39,7 +39,7 @@ namespace Recov {
   @ext(0x35, 0xe)
   model FilterChangeDaysLeft {
     @unit("days")
-    value: UIN;
+    value: SIN;
   }
 
   /** Days left until maintenance */
@@ -47,7 +47,7 @@ namespace Recov {
   @ext(0x36, 0xe)
   model MaintenanceDaysLeft {
     @unit("days")
-    value: UIN;
+    value: SIN;
   }
 
   /** Energy yield today */
@@ -98,7 +98,7 @@ namespace Recov {
   @ext(0x1a, 0xe)
   model InstallationHeight {
     @unit("m")
-    value: UIN;
+    value: SIN;
   }
 
   /** Exhaust air disbalance */
