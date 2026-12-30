@@ -178,7 +178,7 @@ namespace Recov {
   model MaxAirHumidity is Register<percent0>;
 
   /** U-value of the building */
-  @inherit(r)
+  @inherit(r, w)
   @ext(0x32, 0xe)
   model UValue {
     @unit("W/m2K")
