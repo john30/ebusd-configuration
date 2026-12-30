@@ -1698,6 +1698,58 @@ namespace Hmu {
     Cooling: 0x02,
   }
 
+  // HW0403 / SW0307: gateway B516 totals. Keep the two trailing request
+  // bytes outside the selector. The gateway sends 00 00 for these counters.
+  // Source 0x49 returns status 0x10 on this firmware, not a measured zero.
+  @passive
+  @base(MF, 0x16, 0x10, 0, 0xff, 0xff)
+  model u_gatewayEnergy {
+    @out
+    @maxLength(2)
+    suffix: HEX;
+
+    @maxLength(7)
+    ign: IGN;
+
+    value: energye;
+  }
+
+  @condition(Id.Id.hw, "=0403")
+  @inherit(u_gatewayEnergy)
+  @qq(0xf1)
+  @ext(0x42, 0x03)
+  model EnvironmentEnergyHc {}
+
+  @condition(Id.Id.hw, "=0403")
+  @inherit(u_gatewayEnergy)
+  @qq(0xf1)
+  @ext(0x42, 0x04)
+  model EnvironmentEnergyHwc {}
+
+  @condition(Id.Id.hw, "=0403")
+  @inherit(u_gatewayEnergy)
+  @qq(0xf1)
+  @ext(0x42, 0x05)
+  model EnvironmentEnergyCool {}
+
+  @condition(Id.Id.hw, "=0403")
+  @inherit(u_gatewayEnergy)
+  @qq(0xf1)
+  @ext(0x83, 0x03)
+  model ConsumedElectricalEnergyHc {}
+
+  @condition(Id.Id.hw, "=0403")
+  @inherit(u_gatewayEnergy)
+  @qq(0xf1)
+  @ext(0x83, 0x04)
+  model ConsumedElectricalEnergyHwc {}
+
+  @condition(Id.Id.hw, "=0403")
+  @inherit(u_gatewayEnergy)
+  @qq(0xf1)
+  @ext(0x83, 0x05)
+  model ConsumedElectricalEnergyCool {}
+
   /** included parts */
   union _includes {
     Hcmode_inc,
