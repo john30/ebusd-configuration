@@ -639,6 +639,12 @@ CoolingWhileHolidaySupported: CoolingWhileHolidaySupported
 'CoolingWhileHolidaySupported_HK2: Indicates if cooling while holiday is desired (can be used for source regeneration).': >-
   CoolingWhileHolidaySupported_HK2: Indicates if cooling while holiday is
   desired (can be used for source regeneration).
+Correction intensive flow exhaust air: Correction intensive flow exhaust air
+Correction intensive flow supply air: Correction intensive flow supply air
+Correction nominal flow exhaust air: Correction nominal flow exhaust air
+Correction nominal flow supply air: Correction nominal flow supply air
+Correction reduced flow exhaust air: Correction reduced flow exhaust air
+Correction reduced flow supply air: Correction reduced flow supply air
 Counter inputs actual values: Counter inputs actual values
 'CounterStartAttempts3_DK: unsuccessfull ignitions in the third attempt': 'CounterStartAttempts3_DK: unsuccessfull ignitions in the third attempt'
 'CounterStartAttempts4_DK: unsuccessfull ignitions in the fourth attempt': 'CounterStartAttempts4_DK: unsuccessfull ignitions in the fourth attempt'

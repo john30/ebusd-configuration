@@ -117,6 +117,30 @@ namespace Recov {
   @ext(0x1e, 0xe)
   model IntensiveVolumeFlow is Register<percent>;
 
+  /** Correction nominal flow exhaust air */
+  @ext(0x1f, 0xe)
+  model NominalFlowCorrectionExhaust is Register<percents>;
+
+  /** Correction nominal flow supply air */
+  @ext(0x20, 0xe)
+  model NominalFlowCorrectionSupply is Register<percents>;
+
+  /** Correction intensive flow exhaust air */
+  @ext(0x21, 0xe)
+  model IntensiveFlowCorrectionExhaust is Register<percents>;
+
+  /** Correction intensive flow supply air */
+  @ext(0x22, 0xe)
+  model IntensiveFlowCorrectionSupply is Register<percents>;
+
+  /** Correction reduced flow exhaust air */
+  @ext(0x23, 0xe)
+  model ReducedFlowCorrectionExhaust is Register<percents>;
+
+  /** Correction reduced flow supply air */
+  @ext(0x24, 0xe)
+  model ReducedFlowCorrectionSupply is Register<percents>;
+
   /** Heat exchanger typ */
   @inherit(r, w)
   @ext(0x25, 0xe)

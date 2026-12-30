@@ -683,6 +683,12 @@ CoolingWhileHolidaySupported: Kühlung freigegeben während Urlaubszeitraum
   CoolingWhileHolidaySupported_HK2: Gibt an ob der Kühlbetrieb innerhalb eines
   Ferienzeitraumes fortgesetzt werden soll (kann für Quellenregeneration genutzt
   werden).
+Correction intensive flow exhaust air: Korrektur Intensivvolumenstrom Abluft
+Correction intensive flow supply air: Korrektur Intensivvolumenstrom Zuluft
+Correction nominal flow exhaust air: Korrektur Nennvolumenstrom Abluft
+Correction nominal flow supply air: Korrektur Nennvolumenstrom Zuluft
+Correction reduced flow exhaust air: Korrektur reduzierter Volumenstrom Abluft
+Correction reduced flow supply air: Korrektur reduzierter Volumenstrom Zuluft
 Counter inputs actual values: Zählerstand 24V Zählereingänge
 'CounterStartAttempts3_DK: unsuccessfull ignitions in the third attempt': 'Zündfehler 3. Versuch: Anzahl der erfolglosen Zündversuche (im 3. Versuch)'
 'CounterStartAttempts4_DK: unsuccessfull ignitions in the fourth attempt': 'Zündfehler 4. Versuch: Anzahl der erfolglosen Zündversuche (im 4. Versuch)'
