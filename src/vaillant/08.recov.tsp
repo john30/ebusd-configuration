@@ -177,6 +177,15 @@ namespace Recov {
   @ext(0x31, 0xe)
   model MaxAirHumidity is Register<percent0>;
 
+  /** U-value of the building */
+  @inherit(r)
+  @ext(0x32, 0xe)
+  model UValue {
+    @unit("W/m2K")
+    @divisor(10)
+    value: UCH;
+  }
+
   /** Supply air speed */
   @ext(1, 0xe)
   model SupplyAirSpeed is ReadonlyRegister<fanspeed>;
