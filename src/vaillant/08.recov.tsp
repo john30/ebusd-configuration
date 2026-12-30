@@ -263,6 +263,27 @@ namespace Recov {
   @ext(0x3, 0, 0xff, 0xff)
   model VentBoost {}
 
+  /** default *r for menu values */
+  @base(MF, 0x1a, 0x5, 0xff, 0x34)
+  model r_menu {
+    @maxLength(3)
+    ign: IGN;
+  }
+
+  /** Total operating hours */
+  @inherit(r_menu)
+  @ext(0x17)
+  model OperatingHours {
+    value: hoursum;
+  }
+
+  /** Passive cooling operating hours */
+  @inherit(r_menu)
+  @ext(0x18)
+  model PassiveCoolingHours {
+    value: hoursum;
+  }
+
   enum Values_HeatRecovery {
     auto: 0,
     on: 1,
