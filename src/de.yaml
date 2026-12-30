@@ -1302,7 +1302,10 @@ eBUS voltage feedback: Rückmeldung der eBUS Spannung
 'Einfrierschutz: Minimum heat source outlet temperature VWLS': 'Einfrierschutz: Minimum heat source outlet temperature VWLS'
 'Eingang Schaltuhr: Timer input (block heatdemand)': 'Eingang Schaltuhr: timer input (block heatdemand)'
 'Electric_Wiring_Diagram: represents the electrical installation (plan 1...3)': 'Elektroplan: represents the electrical installation (plan 1...3)'
+Electrical power: Elektrische Leistung
 ElectricalHeater: Elektrischer Heizstab
+Electricity consumption per air volume: Stromverbrauch je Luftvolumen
+Electricity consumption total: Stromverbrauch gesamt
 'EmState_WorkingMode: 0 = Standby1 = CH2 = Cooling': 'Energiemanager Betriebsweise: 0 = Bereitschaft1 = Heizen2 = Kühlen'
 'EmStateCH: 0=off1=DhwReq2=Dhw3=TankPOverrun4=Heating5=OverpresFDhw6=OverpresFCh7=WaitChDemOverp8=WaitChDemCH9=WaitChDemEndDhw10=CoolingHSOff11=CoolingHSOn12=DhwWhileCool13=CoolingDhw14=StandbyHSOff15=DhwWhileStandby': >-
   Energiemanager Heizzustand:
@@ -1758,6 +1761,7 @@ Heat Curv: Wärmekurve
 Heat Curve: Heat Curve
 Heat exchanger typ: Wärmetauschertyp
 Heat recovery: Wärmerückgewinnung
+Heat recovery power: Leistung Wärmerückgewinnung
 heat request: Wärmeanforderung
 'Heat_Pump_Status: contains the status of the heatpump shown to the installer. Values do not fit here. Please ask R&D for values.': >-
   Wärmepumpenstatus: contains the status of the heatpump shown to the installer.
@@ -2772,6 +2776,7 @@ QuickVetoStart: Quick Veto start
 'QuickVetoTemp: room temperature setpoint during activated quick veto function': >-
   Quick Veto Temp: room temperature setpoint during activated quick veto
   function
+Ratio of energy yield to electricity consumption: Verhältnis Energieertrag zu Stromverbrauch
 Raumisttemperatur Zone 1: Raumisttemperatur Zone 1
 Raumisttemperatur Zone 2: Raumisttemperatur Zone 2
 Raumisttemperatur Zone 3: Raumisttemperatur Zone 3

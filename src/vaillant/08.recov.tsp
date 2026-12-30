@@ -93,6 +93,43 @@ namespace Recov {
     value: ULG;
   }
 
+  /** Electrical power */
+  @inherit(r)
+  @ext(0x7, 0xe)
+  model ElectricPower {
+    @unit("W")
+    value: EXP;
+  }
+
+  /** Heat recovery power */
+  @inherit(r)
+  @ext(0x8, 0xe)
+  model YieldPower {
+    @unit("W")
+    value: EXP;
+  }
+
+  /** Electricity consumption total */
+  @ext(0x5b, 0xe)
+  model ElectricEnergyTotal is ReadonlyRegister<energy4>;
+
+  /** Ratio of energy yield to electricity consumption */
+  @inherit(r)
+  @ext(0x5c, 0xe)
+  model YieldRatio {
+    @divisor(10)
+    value: UIN;
+  }
+
+  /** Electricity consumption per air volume */
+  @inherit(r)
+  @ext(0x5d, 0xe)
+  model SpecificElectricEnergy {
+    @unit("Wh/m3")
+    @divisor(100)
+    value: UIN;
+  }
+
   /** Installation height */
   @inherit(r, w)
   @ext(0x1a, 0xe)
