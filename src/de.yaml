@@ -3698,6 +3698,7 @@ type of meter: Zählerart
 Type of the configurable mixer circuit: Type of the configurable mixer circuit
 type of the first heating circuit: type of the first heating circuit
 type of the second heating circuit: type of the second heating circuit
+U-value of the building: U-Wert des Gebäudes
 Umweltertrag gesamt: Umweltertrag gesamt
 unit: Einheit
 UV 1: Umschaltventil Heizen/Warmwasser, UV1
