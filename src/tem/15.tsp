@@ -1092,7 +1092,7 @@ namespace _15 {
     model Durchfluss_heizbetrieb {
       parameters: parameter1;
 
-      @unit("l/min")
+      @unit("L/min")
       @divisor(10)
       value: UIN;
     }
@@ -1103,7 +1103,7 @@ namespace _15 {
     model Durchfluss_ww {
       parameters: parameter1;
 
-      @unit("l/min")
+      @unit("L/min")
       @divisor(10)
       value: UIN;
     }
@@ -1142,7 +1142,7 @@ namespace _15 {
     model Druchfluss_sep_ww {
       parameters: parameter1;
 
-      @unit("l/min")
+      @unit("L/min")
       @divisor(10)
       value: UIN;
     }

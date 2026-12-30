@@ -71,7 +71,7 @@ namespace Sol.Sc {
   @ext(0x2d, 0)
   model FlowRate {
     /** chosen flow rate of the collector pump (to calculate solar gain) */
-    @unit("l/min")
+    @unit("L/min")
     @divisor(10)
     value: SIN;
   }

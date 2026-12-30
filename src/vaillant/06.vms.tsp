@@ -93,7 +93,7 @@ namespace Vms {
   @ext(0x2e, 0)
   model CurrentFlow {
     /** Flow thru buffer circuit if loading the storage */
-    @unit("l/min")
+    @unit("L/min")
     @divisor(1000)
     value: UIN;
   }

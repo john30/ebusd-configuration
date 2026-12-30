@@ -107,7 +107,7 @@ namespace Solsy.Sc {
   @ext(0x9b, 0)
   model SolCollVolumeSensorPowerLastMinut {
     /**  */
-    @unit("l/h")
+    @unit("L/h")
     value: UIN;
   }
 

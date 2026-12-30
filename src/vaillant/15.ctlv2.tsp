@@ -201,7 +201,7 @@ namespace _720 {
   @condition(_720.FM5Config.value, "<=2")
   model SolarFlowRate {
     @minValue(0)
-    @unit("l/min")
+    @unit("L/min")
     value: EXP;
   }
 
