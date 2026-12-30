@@ -386,7 +386,9 @@ BW_Anfo: BW_Anfo
 Bypass current: Bypass current
 Bypass flap position: Bypass flap position
 Bypass hysteresis: Bypass hysteresis
+Bypass motor steps: Bypass motor steps
 Bypass status: Bypass status
+Bypass switching cycles: Bypass switching cycles
 Bypass temperature: Bypass temperature
 Bypass valve: Bypass valve
 calculated CO-concentration: calculated CO-concentration
@@ -2289,6 +2291,11 @@ OffsetFlowSetpointBufToBoiler: OffsetFlowSetpointBufToBoiler
 'OIL_OUT_PreHeater_DK: activated the preheater': 'OIL_OUT_PreHeater_DK: activated the preheater'
 OneTimeCirculationSwitch: OneTimeCirculationSwitch
 'OneTimeCirculationSwitch: non-recurring circulation pump running period': 'OneTimeCirculationSwitch: non-recurring circulation pump running period'
+Operating hours enthalpy heat exchanger: Operating hours enthalpy heat exchanger
+Operating hours exhaust air fan: Operating hours exhaust air fan
+Operating hours heat recovery: Operating hours heat recovery
+Operating hours standard heat exchanger: Operating hours standard heat exchanger
+Operating hours supply air fan: Operating hours supply air fan
 Operating mode of mixer circuit: Operating mode of mixer circuit
 Operating time: Operating time
 OperatingMode: OperatingMode
