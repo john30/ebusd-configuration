@@ -243,6 +243,34 @@ namespace Recov {
   @ext(0xb, 0xe)
   model BypassPosition is ReadonlyUpdateRegister<percent>;
 
+  /** Operating hours heat recovery */
+  @ext(0x42, 0xe)
+  model HeatRecoveryHours is ReadonlyRegister<hoursum>;
+
+  /** Operating hours standard heat exchanger */
+  @ext(0x43, 0xe)
+  model StandardHeatExchangerHours is ReadonlyRegister<hoursum>;
+
+  /** Operating hours enthalpy heat exchanger */
+  @ext(0x44, 0xe)
+  model EnthalpyHeatExchangerHours is ReadonlyRegister<hoursum>;
+
+  /** Operating hours supply air fan */
+  @ext(0x49, 0xe)
+  model SupplyFanHours is ReadonlyRegister<hoursum>;
+
+  /** Operating hours exhaust air fan */
+  @ext(0x4a, 0xe)
+  model ExhaustFanHours is ReadonlyRegister<hoursum>;
+
+  /** Bypass motor steps */
+  @ext(0x4b, 0xe)
+  model BypassSteps is ReadonlyRegister<ULG>;
+
+  /** Bypass switching cycles */
+  @ext(0x4c, 0xe)
+  model BypassCycles is ReadonlyRegister<ULG>;
+
   /** default *w */
   @write
   @base(MF, 0x22, 0)
