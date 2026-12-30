@@ -2572,6 +2572,7 @@ part number of the eBox: part number of the eBox
 Partnumber_Box: Partnumber_Box
 Partymodus aktiv: Partymodus aktiv
 'PartyStart: Start Party Mode': 'Start Partyfunktion: Start Party Mode'
+Passive cooling operating hours: Betriebsstunden passive Kühlung
 Password for the first internet provider: Passwort für ersten Internetprovider
 Paswword for second internetprovider: Passwort für den zweiten Internetprovider
 Perilex position: Position Perilexschalter
@@ -3645,6 +3646,7 @@ Total Flow: Gesamtdurchsatz
 total fuel consumption: TotalFConsumption
 total fuel consumption heating: TotalFConsumptionHc
 total fuel consumption hot water: TotalFConsumptionHwc
+Total operating hours: Betriebsstunden gesamt
 total solar yield: TotalSolarYield
 total year electricity consumption: Dieses Jahr Stromverbrauch gesamt
 total year electricity consumption heating: Stromverbrauch Heizung gesamt
