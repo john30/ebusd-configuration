@@ -1411,6 +1411,7 @@ namespace _24849 {
     }
 
     /** Mischer (01-021) */
+    @condition(Heizkreis2.P07076ApplikationstypHeizkreisHeizkreis2.value, "3-8")
     @id(0x6, 0x21, 0x1, 0x95, 0x0, 0x4a)
     model P01021MischerHeizkreis2 {
     parameter1: phead;
@@ -1948,6 +1949,7 @@ namespace _24849 {
     }
 
     /** Proportionalbereich Mischerregelung (07-000) */
+    @condition(Heizkreis2.P07076ApplikationstypHeizkreisHeizkreis2.value, "3-8")
     @condition(Anlage.P04043EbeneEinsteller.value, ">=1")
     @id(0x6, 0x21, 0x7, 0x80, 0x0, 0x4a)
     model P07000ProportionalbereichMischerregelungHeizkreis2 {
@@ -1958,6 +1960,7 @@ namespace _24849 {
     }
 
     /** Proportionalbereich Mischerregelung (07-000) */
+    @condition(Heizkreis2.P07076ApplikationstypHeizkreisHeizkreis2.value, "3-8")
     @condition(Anlage.P04043EbeneEinsteller.value, ">=1")
     @write
     @zz(0x10)
@@ -2032,6 +2035,7 @@ namespace _24849 {
     }
 
     /** Heizkreistyp (07-005) */
+    @condition(Heizkreis2.P07076ApplikationstypHeizkreisHeizkreis2.value, "3-8")
     @condition(Anlage.P04043EbeneEinsteller.value, ">=1")
     @id(0x6, 0x21, 0x7, 0x85, 0x0, 0x4a)
     model P07005HeizkreistypHeizkreis2 {
@@ -2041,6 +2045,7 @@ namespace _24849 {
     }
 
     /** Heizkreistyp (07-005) */
+    @condition(Heizkreis2.P07076ApplikationstypHeizkreisHeizkreis2.value, "3-8")
     @condition(Anlage.P04043EbeneEinsteller.value, ">=1")
     @write
     @zz(0x10)
@@ -3563,7 +3568,7 @@ namespace _24849 {
     }
 
     /** Mischer (01-021) */
-    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, ">=1")
+    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, "3-8")
     @id(0x6, 0x21, 0x1, 0x95, 0x0, 0x48)
     model P01021MischerHeizkreis1 {
     parameter1: phead;
@@ -4158,7 +4163,7 @@ namespace _24849 {
     }
 
     /** Proportionalbereich Mischerregelung (07-000) */
-    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, ">=1")
+    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, "3-8")
     @condition(Anlage.P04043EbeneEinsteller.value, ">=1")
     @id(0x6, 0x21, 0x7, 0x80, 0x0, 0x48)
     model P07000ProportionalbereichMischerregelungHeizkreis1 {
@@ -4169,7 +4174,7 @@ namespace _24849 {
     }
 
     /** Proportionalbereich Mischerregelung (07-000) */
-    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, ">=1")
+    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, "3-8")
     @condition(Anlage.P04043EbeneEinsteller.value, ">=1")
     @write
     @zz(0x10)
@@ -4250,7 +4255,7 @@ namespace _24849 {
     }
 
     /** Heizkreistyp (07-005) */
-    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, ">=1")
+    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, "3-8")
     @condition(Anlage.P04043EbeneEinsteller.value, ">=1")
     @id(0x6, 0x21, 0x7, 0x85, 0x0, 0x48)
     model P07005HeizkreistypHeizkreis1 {
@@ -4260,7 +4265,7 @@ namespace _24849 {
     }
 
     /** Heizkreistyp (07-005) */
-    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, ">=1")
+    @condition(Heizkreis1.P07076ApplikationstypHeizkreisHeizkreis1.value, "3-8")
     @condition(Anlage.P04043EbeneEinsteller.value, ">=1")
     @write
     @zz(0x10)
