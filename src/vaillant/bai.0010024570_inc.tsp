@@ -14,9 +14,10 @@ namespace Bai._0010024570_inc {
     Bai._308523_inc,
   }
 
-  // The gateway (master f1) polls the d.xx values with b51a 05 00 0c <d-number>.
+  // d.xx values are read with b51a 05 00 0c <d-number>.
   // Reply: 2 bytes flags, 1 byte type, then value, min, max (2 bytes each) and step.
-  // These messages only listen to that traffic, nothing is sent by ebusd.
+  // The gateway (master f1) polls some of them, these are passive only.
+  // The others are read on request. There are no write messages for b51a here.
 
   /** default *u */
   @passive
@@ -24,6 +25,36 @@ namespace Bai._0010024570_inc {
   model u {
     @maxLength(3)
     ign: IGN;
+  }
+
+  /** default *r */
+  @base(MF, 0x1a, 0x5, 0, 0xc)
+  model r_1 {
+    @maxLength(3)
+    ign: IGN;
+  }
+
+  /** d.00 heating power limit, empty if set to auto */
+  @inherit(u)
+  @ext(0)
+  model DiaPartloadHcKW {
+    @unit("kW")
+    @divisor(10)
+    value: UIN;
+  }
+
+  /** d.20 max DHW temperature */
+  @inherit(r_1)
+  @ext(0x14)
+  model DiaHwcTempMax {
+    value: temp;
+  }
+
+  /** d.71 max heating flow temperature */
+  @inherit(r_1)
+  @ext(0x47)
+  model DiaFlowsetHcMax {
+    value: temp;
   }
 
   /** d.77 storage charging power limit */
@@ -70,5 +101,14 @@ namespace Bai._0010024570_inc {
   @ext(0x54)
   model DiaHoursTillService {
     value: hoursum2;
+  }
+
+  /** d.85 min heating power */
+  @inherit(r_1)
+  @ext(0x55)
+  model DiaPowerMinKW {
+    @unit("kW")
+    @divisor(10)
+    value: UIN;
   }
 }
